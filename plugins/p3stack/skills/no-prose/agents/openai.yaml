@@ -1,0 +1,5 @@
+interface:
+  display_name: No prose
+  short_description: 'PStack: No prose'
+policy:
+  allow_implicit_invocation: false
