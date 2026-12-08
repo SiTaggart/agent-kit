@@ -28,7 +28,7 @@ Run `bun run gen:counts` to rewrite the list from `plugins/*/skills/*/SKILL.md`.
   safeguards. Contains no skills.
 - **[P3Stack for T3 Code](plugins/p3stack/README.md)** — a pinned
   adaptation of Lauren Tan's PStack, with its upstream skills,
-  companions, and guide. It delegates each role to a Claude, Codex, or Grok
+  companions, and guide. It delegates each role to a Claude, Codex, or Antigravity
   model through T3 orchestration. See its README for requirements and
   attribution.
 - **[LOX](plugins/lox/README.md)** — explicitly invoked skills for PR
