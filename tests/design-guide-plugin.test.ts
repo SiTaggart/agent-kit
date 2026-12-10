@@ -51,6 +51,18 @@ test("design-guide install files point Claude and Codex at one remote http serve
   expect(cursorMcp.mcpServers["design-guide"].url).toBe(serverUrl);
   expect(cursorMcp.mcpServers["design-guide"].type).toBeUndefined();
 
+  const antigravityManifest = JSON.parse(await readText(path.join(pluginRoot, HARNESSES.antigravity.manifestPath)));
+  expect(antigravityManifest.version).toBe("0.1.1");
+  expect(antigravityManifest.mcpServers).toBeUndefined();
+  const antigravityMcp = JSON.parse(await readText(path.join(pluginRoot, "mcp_config.json")));
+  expect(antigravityMcp).toEqual({
+    mcpServers: {
+      "design-guide": {
+        url: serverUrl,
+      },
+    },
+  });
+
   const skill = await readText(path.join(pluginRoot, "skills/design-guide/SKILL.md"));
   const frontmatter = Bun.YAML.parse(skill.split("---")[1] ?? "");
   expect(frontmatter).toMatchObject({ name: "design-guide" });

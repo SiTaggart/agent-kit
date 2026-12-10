@@ -23,8 +23,12 @@ data = json.loads(sys.stdin.read())
 command = ""
 if isinstance(data, dict):
     tool_input = data.get("tool_input")
+    tool_call = data.get("toolCall")
+    tool_args = tool_call.get("args") if isinstance(tool_call, dict) else None
     if isinstance(tool_input, dict) and isinstance(tool_input.get("command"), str):
         command = tool_input["command"]
+    elif isinstance(tool_args, dict) and isinstance(tool_args.get("CommandLine"), str):
+        command = tool_args["CommandLine"]
     elif isinstance(data.get("command"), str):
         command = data["command"]
 sys.stdout.write(command)
@@ -62,7 +66,22 @@ if echo "$command" | grep -qE "\\b(chmod|chown)${recursive_flag}"'|(^|[;&|][[:sp
 fi
 
 if echo "$command" | grep -qE '\bgit\s+(commit|merge|rebase|cherry-pick)'; then
-  current_branch=$(git branch --show-current 2>/dev/null)
+  # Antigravity runs plugin hooks from the plugin root, passing the workspace path in stdin.
+  hook_cwd=$(printf '%s' "$input" | python3 -c '
+import json
+import sys
+
+data = json.loads(sys.stdin.read())
+cwd = data.get("cwd") if isinstance(data, dict) else None
+if isinstance(cwd, str):
+    sys.stdout.write(cwd)
+' 2>/dev/null || true)
+
+  if [ -n "$hook_cwd" ] && [ -d "$hook_cwd" ]; then
+    current_branch=$(git -C "$hook_cwd" branch --show-current 2>/dev/null)
+  else
+    current_branch=$(git branch --show-current 2>/dev/null)
+  fi
 
   if [ "$current_branch" = "main" ] || [ "$current_branch" = "master" ]; then
     echo "Blocked: Cannot commit directly to '$current_branch' branch. Create a feature branch first using 'git checkout -b <branch-name>'." >&2

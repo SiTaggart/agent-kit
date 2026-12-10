@@ -6,6 +6,7 @@ import { makeTempRoot, removeTempRoot } from "./helpers";
 const tempRoots: string[] = [];
 const hookPath = path.resolve(import.meta.dir, "..", "plugins", "hooks", "hooks", "scripts", "prevent-main-commit.sh");
 const cursorWrapperPath = path.resolve(import.meta.dir, "..", "plugins", "hooks", "hooks", "scripts", "cursor-shell-hook.sh");
+const antigravityWrapperPath = path.resolve(import.meta.dir, "..", "plugins", "hooks", "hooks", "scripts", "antigravity-shell-hook.sh");
 
 afterEach(async () => {
   await Promise.all(tempRoots.map(removeTempRoot));
@@ -18,15 +19,21 @@ test("hook commands run with only the Hooks plugin installed", async () => {
   await cp(path.resolve(import.meta.dir, "..", "plugins", "hooks"), installedRoot, { recursive: true });
   const claudeConfig = await Bun.file(path.join(installedRoot, "hooks/hooks.json")).json();
   const cursorConfig = await Bun.file(path.join(installedRoot, "hooks/cursor.json")).json();
+  const antigravityConfig = await Bun.file(path.join(installedRoot, "hooks.json")).json();
   const commands = [
     claudeConfig.hooks.PreToolUse[0].hooks[0].command,
     cursorConfig.hooks.beforeShellExecution[0].command,
+    antigravityConfig["agent-kit-safeguards"].PreToolUse[0].hooks[0].command,
   ];
   for (const command of commands) {
     const child = Bun.spawn(["/bin/bash", "-c", command], {
       cwd: installedRoot,
       env: { ...process.env, CLAUDE_PLUGIN_ROOT: installedRoot },
-      stdin: new Blob([JSON.stringify({ command: "git status", cwd: installedRoot })]),
+      stdin: new Blob([JSON.stringify({
+        command: "git status",
+        toolCall: { name: "run_command", args: { CommandLine: "git status" } },
+        cwd: installedRoot,
+      })]),
       stdout: "pipe",
       stderr: "pipe",
     });
@@ -179,6 +186,64 @@ test("Cursor wrapper prints deny JSON for rm -rf build", async () => {
   expect(body.user_message).toContain("Blocked:");
 });
 
+test("Antigravity wrapper exits 0 with allow JSON for git status", async () => {
+  const result = await runAntigravityWrapper({
+    input: JSON.stringify({
+      hookEventName: "PreToolUse",
+      toolCall: { id: "toolu_01", name: "run_command", args: { CommandLine: "git status" } },
+      cwd: "/tmp",
+    }),
+  });
+
+  expect(result.exitCode).toBe(0);
+  expect(JSON.parse(result.stdout)).toEqual({ decision: "allow" });
+});
+
+test("Antigravity wrapper exits 0 with deny JSON for destructive commands", async () => {
+  const result = await runAntigravityWrapper({
+    input: JSON.stringify({
+      hookEventName: "PreToolUse",
+      toolCall: { id: "toolu_01", name: "run_command", args: { CommandLine: "rm -rf build" } },
+      cwd: "/tmp",
+    }),
+  });
+  const body = JSON.parse(result.stdout) as { decision: string; reason?: string };
+
+  expect(result.exitCode).toBe(0);
+  expect(body.decision).toBe("deny");
+  expect(body.reason).toContain("Blocked:");
+});
+
+test("Antigravity wrapper blocks commits on main using stdin cwd when invoked from the plugin directory", async () => {
+  const repo = await makeTempRoot("agents-hook-agy-main-");
+  const pluginDir = await makeTempRoot("agents-hook-agy-plugin-");
+  tempRoots.push(repo, pluginDir);
+  await Bun.$`git -C ${repo} init -b main`.quiet();
+
+  const result = await runAntigravityWrapper({
+    cwd: pluginDir,
+    input: JSON.stringify({
+      hookEventName: "PreToolUse",
+      toolCall: { id: "toolu_02", name: "run_command", args: { CommandLine: "git commit -m test" } },
+      cwd: repo,
+    }),
+  });
+  const body = JSON.parse(result.stdout) as { decision: string; reason?: string };
+
+  expect(result.exitCode).toBe(0);
+  expect(body.decision).toBe("deny");
+  expect(body.reason).toContain("Cannot commit directly to 'main'");
+});
+
+test("Antigravity wrapper fails closed with exit 0 and deny JSON on invalid stdin", async () => {
+  const result = await runAntigravityWrapper({ input: "not json" });
+  const body = JSON.parse(result.stdout) as { decision: string; reason?: string };
+
+  expect(result.exitCode).toBe(0);
+  expect(body.decision).toBe("deny");
+  expect(body.reason).toContain("Could not parse hook input");
+});
+
 interface HookRunOptions {
   cwd?: string;
   env?: Record<string, string>;
@@ -193,6 +258,12 @@ async function runCursorWrapper(
   options: HookRunOptions,
 ): Promise<{ exitCode: number; stdout: string; stderr: string }> {
   return await runScript(cursorWrapperPath, options);
+}
+
+async function runAntigravityWrapper(
+  options: HookRunOptions,
+): Promise<{ exitCode: number; stdout: string; stderr: string }> {
+  return await runScript(antigravityWrapperPath, options);
 }
 
 async function runScript(

@@ -12,11 +12,11 @@ This skill belongs to the agent-kit repository at `.agents/skills/sync-p3stack/`
 
 ## Intent
 
-P3Stack tracks Lauren Tan's PStack. A sync copies behavior that landed upstream after the pin, then adapts it so the package still runs as a T3 Code coordinator on Claude Code and Codex. The result is that delta, plus the adaptation required to keep the invariants.
+P3Stack tracks Lauren Tan's PStack. A sync copies behavior that landed upstream after the pin, then adapts it so the package still runs as a T3 Code coordinator on Claude Code, Codex, and Antigravity. The result is that delta, plus the adaptation required to keep the invariants.
 
 ## Where the pin lives
 
-The recorded pin is the commit and version in the first blockquote of [plugins/p3stack/README.md](../../../plugins/p3stack/README.md). The package version in both plugin manifests and both marketplace catalogs tracks that upstream version. A port-only release, such as a model change, adds a `-N` suffix to the upstream version, for example `0.15.20-1`. A sync sets the version to the new upstream version and removes the suffix.
+The recorded pin is the commit and version in the first blockquote of [plugins/p3stack/README.md](../../../plugins/p3stack/README.md). The package version in all three plugin manifests and both marketplace catalogs tracks that upstream version. A port-only release, such as a model change, adds a `-N` suffix to the upstream version, for example `0.15.20-1`. A sync sets the version to the new upstream version and removes the suffix.
 
 Today the upstream tree is `pstack/` on `main` of `https://github.com/cursor/plugins`. Its version is in `pstack/.cursor-plugin/plugin.json`. If that changes, follow the upstream repository.
 
@@ -32,7 +32,7 @@ For each file that upstream changed since the pin, do a three-way merge. The bas
 
 ## Invariants
 
-Keep the T3 runtime and install docs: `RUNTIME.md`, `.codex-plugin/`, `.claude-plugin/`, the README, and the install and model sections of `docs/guide/01-setup.md`.
+Keep the T3 runtime and install docs: `RUNTIME.md`, `.codex-plugin/`, `.claude-plugin/`, `.antigravity-plugin/`, the README, and the install and model sections of `docs/guide/01-setup.md`.
 
 Keep the model assignments. `models.json` changes only when upstream renames a role. Rename the key and keep its provider, model, and effort. Do not copy Cursor model ids into this port. Upstream changes that only swap default Cursor model ids are no-ops here.
 

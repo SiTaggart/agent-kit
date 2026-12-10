@@ -2,7 +2,7 @@
 
 > T3 Code port of Lauren Tan's upstream PStack, pinned to `fed69df5f88e94d4915417e88d6f7c37759625b6` (v0.15.51). It carries the upstream skills, principles, playbooks, personas, and guide. [RUNTIME.md](./RUNTIME.md) maps PStack to T3 Code orchestration. This package stops at merge-ready. The user merges.
 
-PStack makes an agent work like a careful engineering team. P3Stack keeps that system, and lets each role use the best model from any provider. The coordinator runs in a Claude Code or Codex thread in T3 Code. Delegates run on Claude, Codex, or Antigravity through T3's `delegate_task`.
+PStack makes an agent work like a careful engineering team. P3Stack keeps that system, and lets each role use the best model from any provider. The coordinator runs in a Claude Code, Codex, or Antigravity thread in T3 Code. Delegates run on Claude, Codex, or Antigravity through T3's `delegate_task`.
 
 ## Requirements
 
@@ -32,9 +32,18 @@ codex plugin marketplace add SiTaggart/agent-kit
 codex plugin add p3stack@agent-kit
 ```
 
+Antigravity (standalone `agy` and T3 Code Antigravity):
+
+```bash
+mkdir -p "$HOME/.gemini/config/plugins"
+ln -sfn "$HOME/.claude/plugins/marketplaces/agent-kit/plugins/p3stack" "$HOME/.gemini/config/plugins/p3stack"
+```
+
+See the [Antigravity install guide](../../README.md#antigravity) for linking from a stable clone or linking all plugins.
+
 ## Use
 
-Start a rigorous task with `/p3stack:poteto-mode` in Claude Code, or `$poteto-mode` in Codex. The mode selects a playbook and runs the other skills when the steps need them. The [guide](./docs/guide/README.md) walks through a first task and describes the skills and playbooks. When you are not sure which skill fits, type `$poteto-help` with your question.
+Start a rigorous task with `/p3stack:poteto-mode` in Claude Code, `$poteto-mode` in Codex, or `/poteto-mode` in Antigravity. The mode selects a playbook and runs the other skills when the steps need them. The [guide](./docs/guide/README.md) walks through a first task and describes the skills and playbooks. When you are not sure which skill fits, type `$poteto-help` (or `/poteto-help`) with your question.
 
 ## Default models
 
@@ -43,15 +52,15 @@ No role uses `max` reasoning. If you pick Grok in `setup-pstack`, it always uses
 | Role | Model | Effort |
 |---|---|---|
 | feature, refactoring | Claude Opus 5.5 | high |
-| bug-fix | GPT-6.1 Sol | high |
-| perf-issue, hillclimb | GPT-6.1 Sol | xhigh |
-| judgment and prose | Claude Fable 5.1 | high |
-| hardest tasks | GPT-6 Astra | high |
+| bug-fix | GPT-6.2 Sol | high |
+| perf-issue, hillclimb | GPT-6.2 Sol | xhigh |
+| judgment and prose | Claude Fable 5.2 | high |
+| hardest tasks | GPT-6.2 Astra | high |
 | how explainer, why synthesizer | Claude Opus 5.5 | high |
-| reflect tooling; reflect judgment, divergent, synthesizer | GPT-6.1 Sol | high |
+| reflect tooling; reflect judgment, divergent, synthesizer | GPT-6.2 Sol | high |
 | how explorer, why investigators, swarm workers | Gemini 4 Neon | high |
-| arena runners, arena cross-judge pool | Opus 5.5, GPT-6.1 Sol, Gemini 4 Neon | high, high, high |
-| architect runners, interrogate reviewers | Fable 5.1, GPT-6 Astra, Gemini 4 Neon | high, high, high |
+| arena runners, arena cross-judge pool | Opus 5.5, GPT-6.2 Sol, Gemini 4 Neon | high, high, high |
+| architect runners, interrogate reviewers | Fable 5.2, GPT-6.2 Astra, Gemini 4 Neon | high, high, high |
 
 `setup-pstack` reads the live T3 model catalog and writes your changes to `~/.agents/p3stack-models.json`.
 

@@ -74,17 +74,21 @@ test("both catalogs publish P3Stack with manifests that match its release", () =
   const codexEntry = codex.plugins.find((entry: { name: string }) => entry.name === "p3stack");
   const claudeManifest = JSON.parse(read(".claude-plugin/plugin.json"));
   const codexManifest = JSON.parse(read(".codex-plugin/plugin.json"));
+  const antigravityManifest = JSON.parse(read(".antigravity-plugin/plugin.json"));
 
   expect(claudeEntry.source).toBe("./plugins/p3stack");
   expect(codexEntry.source.path).toBe("./plugins/p3stack");
-  for (const manifest of [claudeManifest, codexManifest]) {
+  for (const manifest of [claudeManifest, codexManifest, antigravityManifest]) {
     expect(manifest.name).toBe("p3stack");
     expect(manifest.version).toBe(claudeEntry.version);
-    expect(manifest.skills).toBe("./skills/");
     for (const component of ["hooks", "rules", "apps", "mcpServers", "agents"]) {
       expect(manifest[component]).toBeUndefined();
     }
   }
+  expect(claudeManifest.skills).toBe("./skills/");
+  expect(codexManifest.skills).toBe("./skills/");
+  expect(antigravityManifest.skills).toBeUndefined();
+  expect(existsSync(path.join(pluginRoot, antigravityManifest.logo))).toBe(true);
   expect(codexEntry.version).toBe(claudeEntry.version);
   const pin = pinOf(read("README.md"));
   // A port-only release adds a -N suffix to the upstream version.

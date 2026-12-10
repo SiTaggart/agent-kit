@@ -49,7 +49,7 @@ Example. The budget caps every role at `high`, and the user moved two roles:
 ```json
 {
   "budget": "medium",
-  "hardest tasks": {"providerInstanceId": "claudeAgent", "model": "claude-fable-5-1", "options": {"effort": "high"}},
+  "hardest tasks": {"providerInstanceId": "claudeAgent", "model": "claude-fable-5-2", "options": {"effort": "high"}},
   "swarm workers": "inherit-parent"
 }
 ```

@@ -4,7 +4,7 @@ In this page you install the plugin, pick which models P3Stack uses, and run you
 
 ## Install the plugin
 
-P3Stack runs inside T3 Code. The coordinator is a Claude Code or Codex thread, and it needs the `t3-code` MCP server. Install the plugin in each host that you use as the coordinator.
+P3Stack runs inside T3 Code. The coordinator is a Claude Code, Codex, or Antigravity thread, and it needs the `t3-code` MCP server. Install the plugin in each host that you use as the coordinator.
 
 Claude Code:
 
@@ -22,7 +22,14 @@ codex plugin marketplace add SiTaggart/agent-kit
 codex plugin add p3stack@agent-kit
 ```
 
-Start a fresh thread after installation. In Claude Code, the skills have the `p3stack:` prefix, so translate the guide's `$name` examples to `/p3stack:name`. Codex uses `$name` as written. For local testing from the Agent Kit repository root, use `codex plugin marketplace add .`, or start `claude --plugin-dir <absolute-p3stack-directory>`.
+Antigravity (standalone `agy` and T3 Code Antigravity):
+
+```bash
+mkdir -p "$HOME/.gemini/config/plugins"
+ln -sfn "$HOME/.claude/plugins/marketplaces/agent-kit/plugins/p3stack" "$HOME/.gemini/config/plugins/p3stack"
+```
+
+Start a fresh thread after installation. In Claude Code, the skills have the `p3stack:` prefix, so translate the guide's `$name` examples to `/p3stack:name`. In Antigravity, translate `$name` to `/name`. Codex uses `$name` as written. For local testing from the Agent Kit repository root, use `codex plugin marketplace add .`, start `claude --plugin-dir <absolute-p3stack-directory>`, or symlink `plugins/p3stack` from that checkout into `~/.gemini/config/plugins/p3stack`.
 
 Delegates do not need P3Stack installed. Each brief gives them the absolute paths of the skill files they must read.
 
@@ -47,7 +54,7 @@ You might be wondering what happens if you want a role on your own chat model. S
 
 At the end of setup, `$setup-pstack` looks for a way to prove app behavior in your project, either a `verify-*` skill or an existing harness. If it finds neither, it offers once to generate one with [`$create-verification-skill`](../../skills/create-verification-skill/SKILL.md).
 
-Say yes and it writes `.agents/skills/verify-<app>/` on Codex or `.claude/skills/verify-<app>/` on Claude, a project-local skill that teaches agents to drive your app the way a user does. It proves the skill works once before handing it over. Say no and setup moves on. You can run `$create-verification-skill` yourself any time. [Verify and ship](./06-verify-and-ship.md#create-a-project-verification-skill) covers it in depth.
+Say yes and it writes `.agents/skills/verify-<app>/` on Codex and Antigravity, or `.claude/skills/verify-<app>/` on Claude, a project-local skill that teaches agents to drive your app the way a user does. It proves the skill works once before handing it over. Say no and setup moves on. You can run `$create-verification-skill` yourself any time. [Verify and ship](./06-verify-and-ship.md#create-a-project-verification-skill) covers it in depth.
 
 If you're new to pstack, say yes. An agent that can check its own work keeps going until the check passes. An agent that can't hands every result back to you to check by hand. Of everything in this guide, the verification skill pays off the most.
 

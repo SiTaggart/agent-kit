@@ -35,10 +35,11 @@ Run `bun run gen:counts` to rewrite the list from `plugins/*/skills/*/SKILL.md`.
   descriptions, simplicity review, plans, adversarial review, and a local
   review/fix loop. Packaged separately for side-by-side trials.
 
-Engineering, Git, Knowledge, and Hooks support Claude Code, Codex, Cursor, and
-Grok. LOX supports Codex and Claude Code. P3Stack supports Codex and Claude
-Code threads inside T3 Code; Cursor users can use the native upstream PStack
-plugin. No skill plugin includes hooks.
+Engineering, Git, Knowledge, Hooks, and Design Guide support Claude Code,
+Codex, Cursor, Grok, and Antigravity. LOX supports Codex, Claude Code, and
+Antigravity. P3Stack supports Codex, Claude Code, and Antigravity threads
+inside T3 Code; Cursor users can use the native upstream PStack plugin. No
+skill plugin includes hooks.
 
 ## Install
 
@@ -107,6 +108,34 @@ Import `https://github.com/SiTaggart/agent-kit` through a Cursor private
 marketplace, then enable the selected plugins on the project. Private
 marketplaces require Teams. Grok Bot in Cursor uses the same manifests.
 Prefer project scope; an account-wide install applies to every cloud agent.
+
+### Antigravity
+
+Every plugin ships a native `.antigravity-plugin/plugin.json` manifest
+(`hooks` also ships root `hooks.json`, and `design-guide` ships
+`mcp_config.json`).
+
+To keep Antigravity automatically up to date without re-running
+`agy plugin import`, symlink each plugin directory into
+`~/.gemini/config/plugins/`. T3 Code's Antigravity provider symlinks to that
+same directory, so both standalone `agy` and T3 Code pick up updates together.
+
+If Claude Code auto-updates the `agent-kit` marketplace on your machine, point
+the symlinks at Claude's marketplace clone (or swap `src` to your own stable
+clone):
+
+```bash
+src="$HOME/.claude/plugins/marketplaces/agent-kit/plugins"
+mkdir -p "$HOME/.gemini/config/plugins"
+for plugin in engineering git knowledge hooks design-guide p3stack lox; do
+  agy plugin uninstall "$plugin" 2>/dev/null || true
+  ln -sfn "$src/$plugin" "$HOME/.gemini/config/plugins/$plugin"
+done
+agy plugin list
+```
+
+Start a new session after linking. Toggle any plugin on or off with
+`agy plugin enable <name>` or `agy plugin disable <name>`.
 
 ## Personal guidance
 

@@ -1,7 +1,7 @@
 # Hooks
 
 Independently switchable shell command safeguards for Claude Code, Codex,
-Cursor, and Grok. Part of the [Agent Kit marketplace](../../README.md).
+Cursor, Grok, and Antigravity. Part of the [Agent Kit marketplace](../../README.md).
 
 This plugin contains no skills. Enable or disable it independently of
 Engineering, Git, and Knowledge.
@@ -25,6 +25,9 @@ Claude Code:
 In Cursor, enable `hooks` from the private marketplace on the project.
 Grok Bot in Cursor uses the same plugin. Prefer project scope.
 
+In Antigravity, symlink `plugins/hooks` into `~/.gemini/config/plugins/hooks`
+as shown in the [Antigravity install guide](../../README.md#antigravity).
+
 ## Safeguards
 
 The shared policy script blocks direct commits on `main` and `master`, and
@@ -35,6 +38,9 @@ be parsed. These are command checks, not a sandbox or a complete shell parser.
 - Codex's manifest names that same hook configuration.
 - Cursor loads `hooks/cursor.json` for `beforeShellExecution`. Its wrapper
   converts the shared policy's exit code to Cursor permission JSON.
+- Antigravity loads root `hooks.json` for `PreToolUse` on `run_command`. Its
+  wrapper always exits `0` and prints Antigravity decision JSON (`allow` or
+  `deny` with `reason`).
 
 The scripts require Bash and Python 3. The policy can parse input without jq.
 
@@ -46,15 +52,17 @@ In Codex CLI, open `/plugins` and toggle Hooks. In Claude Code, run:
 /plugin disable hooks@agent-kit
 ```
 
-In Cursor, disable `hooks` in the project's plugin settings. The skill plugins
-remain enabled.
+In Cursor, disable `hooks` in the project's plugin settings. In Antigravity,
+run `agy plugin disable hooks`. The skill plugins remain enabled.
 
 ## Maintain and validate
 
 - [Shared policy](hooks/scripts/prevent-main-commit.sh)
 - [Cursor wrapper](hooks/scripts/cursor-shell-hook.sh)
+- [Antigravity wrapper](hooks/scripts/antigravity-shell-hook.sh)
 - [Claude and Codex configuration](hooks/hooks.json)
 - [Cursor configuration](hooks/cursor.json)
+- [Antigravity configuration](hooks.json)
 
 Run the [repository checks](../../README.md#validate) from the repository root.
 Tests exercise representative allowed and blocked commands and packaged paths.
