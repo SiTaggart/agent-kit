@@ -1,7 +1,8 @@
 # P3Stack runtime
 
-P3Stack is the PStack port for T3 Code. The coordinator runs in a Claude Code or
-Codex thread inside T3 Code. Delegates run on any provider that T3 exposes.
+P3Stack is the PStack port for T3 Code. The coordinator runs in a Claude Code,
+Codex, or Antigravity thread inside T3 Code. Delegates run on any provider that
+T3 exposes.
 
 Read this file in full before a P3Stack workflow. It overrides upstream host
 assumptions. User, system, developer, and repository instructions keep priority.
@@ -47,6 +48,7 @@ installed absolute path. Do not use a path from the consuming repository. These
 rules apply to delegates too, so a delegate that has no P3Stack skills installed
 can still read every skill, principle, and reference by path.
 `$skill-name` examples are Codex calls. In Claude Code, use `/p3stack:skill-name`.
+In Antigravity, use `/skill-name`.
 `$setup-pstack` means this plugin's `setup-pstack` skill.
 
 A delegate gets only its brief. It does not get the parent conversation, and its
@@ -225,8 +227,9 @@ installed plugin. Inspect a bundled helper's requirements before you run it.
 ## Skill authoring
 
 Use an installed skill-creator when one is available. Project skills go in
-`.claude/skills/` for Claude Code and `.agents/skills/` for Codex. Personal
-skills go in `~/.claude/skills/` or `~/.agents/skills/`. Write `name` and
+`.claude/skills/` for Claude Code and `.agents/skills/` for Codex and
+Antigravity. Personal skills go in `~/.claude/skills/`, `~/.agents/skills/`, or
+`~/.gemini/config/skills/`. Write `name` and
 `description` frontmatter. Add `disable-model-invocation: true` for entry points
 that only the user starts. For Codex, also add `agents/openai.yaml` with
 `policy.allow_implicit_invocation: false`. Expand `<project-skills>` and

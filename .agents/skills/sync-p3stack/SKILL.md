@@ -12,7 +12,7 @@ This skill belongs to the agent-kit repository at `.agents/skills/sync-p3stack/`
 
 ## Intent
 
-P3Stack tracks Lauren Tan's PStack. A sync copies behavior that landed upstream after the pin, then adapts it so the package still runs as a T3 Code coordinator on Claude Code and Codex. The result is that delta, plus the adaptation required to keep the invariants.
+P3Stack tracks Lauren Tan's PStack. A sync copies behavior that landed upstream after the pin, then adapts it so the package still runs as a T3 Code coordinator on Claude Code, Codex, and Antigravity. The result is that delta, plus the adaptation required to keep the invariants.
 
 ## Where the pin lives
 
