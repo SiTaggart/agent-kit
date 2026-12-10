@@ -90,10 +90,14 @@ test("LOX exposes only the selected skills, requires explicit invocation, and re
   const names = ["adversarial-code-reviewing", "auto-review", "drafting-plans", "simplicity-review", "writing-pr-descriptions"];
   expect((await readdir(path.join(pluginRoot, "skills"))).sort()).toEqual(names);
 
-  for (const adapter of [HARNESSES.codex, HARNESSES.claude]) {
+  for (const adapter of [HARNESSES.codex, HARNESSES.claude, HARNESSES.antigravity]) {
     const manifest = JSON.parse(await readText(path.join(pluginRoot, adapter.manifestPath)));
     expect(manifest.name).toBe("lox");
-    expect(manifest.skills).toBe("./skills/");
+    if (adapter.kind === "antigravity-plugin") {
+      expect(manifest.skills).toBeUndefined();
+    } else {
+      expect(manifest.skills).toBe("./skills/");
+    }
     for (const component of ["hooks", "rules", "apps", "mcpServers", "agents"]) {
       expect(manifest[component]).toBeUndefined();
     }
@@ -202,6 +206,43 @@ test("validator still requires Codex's hooks path", () => {
   );
 
   expect(failures.some((failure) => failure.message.includes("hooks"))).toBe(true);
+});
+
+test("validator accepts Antigravity native manifests and rejects forbidden component keys", () => {
+  expect(
+    inspectPluginManifest(
+      { name: "engineering" },
+      HARNESSES.antigravity,
+      "plugins/engineering/.antigravity-plugin/plugin.json",
+      "engineering",
+    ),
+  ).toEqual([]);
+
+  expect(
+    inspectPluginManifest(
+      { name: "hooks" },
+      HARNESSES.antigravity,
+      "plugins/hooks/.antigravity-plugin/plugin.json",
+      "hooks",
+    ),
+  ).toEqual([]);
+
+  const badHooks = inspectPluginManifest(
+    { name: "hooks", hooks: "./hooks.json", skills: "./skills/" },
+    HARNESSES.antigravity,
+    "plugins/hooks/.antigravity-plugin/plugin.json",
+    "hooks",
+  );
+  expect(badHooks.some((failure) => failure.message.includes("root hooks.json"))).toBe(true);
+  expect(badHooks.some((failure) => failure.message.includes("must not declare skills"))).toBe(true);
+
+  const badMcp = inspectPluginManifest(
+    { name: "design-guide", mcpServers: "./mcp_config.json" },
+    HARNESSES.antigravity,
+    "plugins/design-guide/.antigravity-plugin/plugin.json",
+    "design-guide",
+  );
+  expect(badMcp.some((failure) => failure.message.includes("root mcp_config.json"))).toBe(true);
 });
 
 test("validator reports AGENTS.md when it is listed as a component", () => {

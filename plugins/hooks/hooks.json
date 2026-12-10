@@ -1,0 +1,16 @@
+{
+  "agent-kit-safeguards": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "./hooks/scripts/antigravity-shell-hook.sh",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

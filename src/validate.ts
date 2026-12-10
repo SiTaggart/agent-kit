@@ -1,7 +1,7 @@
 import { readdir } from "fs/promises";
 import path from "path";
 import { pathExists, readText } from "./fs";
-import { HARNESSES, MARKETPLACE_ID, PLUGIN_IDS, RETIRED_PATHS, type HarnessAdapter, type PluginId } from "./plugin-bundle";
+import { HARNESSES, MARKETPLACE_ID, PLUGIN_IDS, RETIRED_PATHS, type HarnessAdapter, type ManifestKind, type PluginId } from "./plugin-bundle";
 
 export interface ValidationFailure {
   path: string;
@@ -17,9 +17,27 @@ const COMPONENT_KEYS = new Set([
   "skills", "hooks", "rules", "agents", "commands", "mcpServers", "apps", "instructions",
 ]);
 
+const HOOK_SCRIPTS: Record<ManifestKind, string> = {
+  "cursor-plugin": "cursor-shell-hook.sh",
+  "antigravity-plugin": "antigravity-shell-hook.sh",
+  "claude-plugin": "prevent-main-commit.sh",
+  "codex-plugin": "prevent-main-commit.sh",
+};
+
+const HOOK_WRAPPERS = [
+  {
+    path: "plugins/hooks/hooks/scripts/cursor-shell-hook.sh",
+    label: "Cursor",
+  },
+  {
+    path: "plugins/hooks/hooks/scripts/antigravity-shell-hook.sh",
+    label: "Antigravity",
+  },
+] as const;
+
 export async function validatePluginBundle(root: string): Promise<ValidationReport> {
   const failures: ValidationFailure[] = [];
-  const adapters = [...new Set(Object.values(HARNESSES))];
+  const adapters: readonly HarnessAdapter[] = [...new Set(Object.values(HARNESSES))];
 
   for (const relPath of RETIRED_PATHS) {
     if (await pathExists(path.join(root, relPath))) {
@@ -28,9 +46,12 @@ export async function validatePluginBundle(root: string): Promise<ValidationRepo
   }
 
   for (const adapter of adapters) {
-    await inspectJson(root, adapter.marketplacePath, (document) => {
-      return inspectMarketplace(document, adapter);
-    }, failures);
+    if (adapter.marketplacePath) {
+      const marketplacePath = adapter.marketplacePath;
+      await inspectJson(root, marketplacePath, (document) => {
+        return inspectMarketplace(document, adapter, marketplacePath);
+      }, failures);
+    }
 
     for (const id of adapter.pluginIds) {
       const pluginRoot = `plugins/${id}`;
@@ -43,7 +64,7 @@ export async function validatePluginBundle(root: string): Promise<ValidationRepo
         const configPath = `${pluginRoot}/${adapter.hooksPath}`;
         await requirePath(root, configPath, failures);
         if (await pathExists(path.join(root, configPath))) {
-          const script = adapter.kind === "cursor-plugin" ? "cursor-shell-hook.sh" : "prevent-main-commit.sh";
+          const script = HOOK_SCRIPTS[adapter.kind];
           if (!(await readText(path.join(root, configPath))).includes(script)) {
             failures.push({ path: configPath, message: `Hook config must name ${script}.` });
           }
@@ -61,17 +82,20 @@ export async function validatePluginBundle(root: string): Promise<ValidationRepo
       }
     } else {
       await requirePath(root, `${pluginRoot}/skills`, failures);
-      if (await pathExists(path.join(root, pluginRoot, "hooks"))) {
-        failures.push({ path: `${pluginRoot}/hooks`, message: "Command safeguards belong only in the hooks plugin." });
+      for (const hookRel of ["hooks", "hooks.json"]) {
+        if (await pathExists(path.join(root, pluginRoot, hookRel))) {
+          failures.push({ path: `${pluginRoot}/${hookRel}`, message: "Command safeguards belong only in the hooks plugin." });
+        }
       }
     }
   }
-  for (const script of ["prevent-main-commit.sh", "cursor-shell-hook.sh"]) {
+  for (const script of ["prevent-main-commit.sh", "cursor-shell-hook.sh", "antigravity-shell-hook.sh"]) {
     await requirePath(root, `plugins/hooks/hooks/scripts/${script}`, failures);
   }
-  const wrapper = "plugins/hooks/hooks/scripts/cursor-shell-hook.sh";
-  if (await pathExists(path.join(root, wrapper)) && !(await readText(path.join(root, wrapper))).includes("prevent-main-commit.sh")) {
-    failures.push({ path: wrapper, message: "Cursor wrapper must call the shared policy script." });
+  for (const wrapper of HOOK_WRAPPERS) {
+    if (await pathExists(path.join(root, wrapper.path)) && !(await readText(path.join(root, wrapper.path))).includes("prevent-main-commit.sh")) {
+      failures.push({ path: wrapper.path, message: `${wrapper.label} wrapper must call the shared policy script.` });
+    }
   }
 
   return { ok: failures.length === 0, failures };
@@ -213,7 +237,29 @@ export function inspectPluginManifest(
   if (!record) return [{ path: relPath, message: "Plugin manifest must be a JSON object." }];
   if (record.name !== id) failures.push({ path: relPath, message: `Plugin name must be ${id}.` });
 
-  if (id === "hooks") {
+  if (adapter.kind === "antigravity-plugin") {
+    if (id === "hooks" && "skills" in record) {
+      failures.push({ path: relPath, message: "Hooks must not declare skills." });
+    }
+    if ("hooks" in record) {
+      failures.push({
+        path: relPath,
+        message: "Antigravity loads root hooks.json automatically; do not declare hooks in plugin.json.",
+      });
+    }
+    if ("mcpServers" in record) {
+      failures.push({
+        path: relPath,
+        message: "Antigravity loads root mcp_config.json automatically; do not declare mcpServers in plugin.json.",
+      });
+    }
+    if ("rules" in record) {
+      failures.push({
+        path: relPath,
+        message: "Antigravity loads rules/ automatically; do not declare rules in plugin.json.",
+      });
+    }
+  } else if (id === "hooks") {
     if ("skills" in record) failures.push({ path: relPath, message: "Hooks must not declare skills." });
     if (adapter.kind === "claude-plugin") {
       if ("hooks" in record) {
@@ -238,8 +284,11 @@ export function inspectPluginManifest(
   return failures;
 }
 
-function inspectMarketplace(document: unknown, adapter: HarnessAdapter): readonly ValidationFailure[] {
-  const relPath = adapter.marketplacePath;
+function inspectMarketplace(
+  document: unknown,
+  adapter: HarnessAdapter,
+  relPath: string,
+): readonly ValidationFailure[] {
   const record = asRecord(document);
   if (!record) return [{ path: relPath, message: "Marketplace catalog must be a JSON object." }];
   const failures: ValidationFailure[] = [];
