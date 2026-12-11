@@ -93,11 +93,17 @@ For a `@clickhouse_dataset` reader, the yielded query is the contract: `include=
   `order_by` entries, and docstring mentions with it.
 - Adapt a reader for async code with `.to_async()`, bound once at module scope. When
   you wrap a reader in `functools.partial`, a lambda, or a factory, wrap the async
-  adapter, and confirm `as_async(wrapper) is wrapper`.
+  adapter.
 
-Continue once `reader.query(...)` returns the same rows as `reader(...)`, every
-grouping column is a key column, and every guarantee of the old path is accounted
-for.
+Continue once each check below holds, and the report gives its evidence:
+
+- `reader.query(...)` and `reader(...)` return the same rows, also with an
+  `include=` that leaves out a column the reader transforms.
+- Every `GROUP BY` and `LIMIT 1 BY` column is in the table's sorting key.
+- Each guarantee on the old-path list holds, or the PR names its removal.
+- A search for each removed field finds no argument, route query parameter,
+  `order_by` entry, or docstring that still uses it.
+- `as_async(fetcher) is fetcher` for each reader or fetcher that a route binds.
 
 ## 5. Expose costs and mirrors
 
@@ -124,8 +130,10 @@ contract has a visible owner and drift check.
   only when no suite covers that surface.
 - Exercise resource-limit and failure paths before relying on happy-path tests.
 - Give each new query path a ClickHouse test that CI runs. Those tests skip when no
-  local `clickhouse` binary exists, so install the version that CI pins before you
-  count a local pass.
+  local `clickhouse` binary exists. Install the release that
+  `CLICKHOUSE_RELEASE_TAG` in `.github/workflows/spade-ci.yaml` names, from
+  `ClickHouse/ClickHouse` releases, and put it on `PATH`. Run pytest with `-rs`, so
+  a skip shows.
 - Import the real application, assert the exact route is present, and assert any
   obsolete route is absent when routing changed.
 - Prove downstream response or event compatibility at the consumer boundary.
@@ -133,4 +141,5 @@ contract has a visible owner and drift check.
   appropriate to the change.
 
 Finish only when the actual application contract, invalid-input path, and applicable
-runtime ceilings are proven, with any unavailable proof reported explicitly.
+runtime ceilings are proven, every test the change relies on ran instead of
+skipping, and any unavailable proof is reported explicitly.
