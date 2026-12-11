@@ -1,6 +1,6 @@
 ---
 name: spade-python-taste
-description: Apply Spade-specific Python service design taste when writing, reviewing, refactoring, or fixing Python under spade, especially FastAPI or Termpower services, Pydantic boundaries, router packages, runtime dependencies, expensive endpoints, and service code-shape decisions.
+description: Apply Spade-specific Python service design taste when writing, reviewing, refactoring, or fixing Python under spade, especially FastAPI or Termpower services, ClickHouse dataset readers, Pydantic boundaries, router packages, runtime dependencies, expensive endpoints, and service code-shape decisions.
 ---
 
 # Spade Python Taste
@@ -17,6 +17,8 @@ during the changed-code quality gate.
 - Trace the real route, structured input, output or event contract, downstream
   consumer, persistence boundary, and expensive I/O before choosing a shape.
 - Reuse existing Spade helpers and operational primitives before adding machinery.
+- Take the parameter types that neighboring functions take, such as `chsql.Table`
+  for a table. Keep a value that has one use at that use.
 
 Continue once the public contract, owner, closest prior art, and proof surface are
 all explicit.
@@ -24,7 +26,9 @@ all explicit.
 ## 2. Choose the narrow owner
 
 - Keep feature-specific types and helpers in the feature package. Promote them only
-  when a concrete second consumer proves what is shared.
+  when a concrete second consumer proves what is shared. A function that only a
+  Termpower route or picker calls belongs in `spade.data.termpower`; a
+  `spade.data.<source>` reader is one that is also useful from Python.
 - Split a module around independent contracts, not line count. Let the router own
   HTTP and orchestration; give coherent typed vocabularies or validation rules a
   focused sibling module.
@@ -70,7 +74,38 @@ runtime owner and no speculative layer remains.
 Continue once malformed or mixed states fail at validation and valid interior code
 does not repeatedly re-parse or re-check the same contract.
 
-## 4. Expose costs and mirrors
+## 4. Keep the result in the query
+
+For a `@clickhouse_dataset` reader, the yielded query is the contract: `include=`,
+`.query()`, `.dtypes()`, and the cache all read it.
+
+- Express every step the reader promises in SQL: latest version, defaults, renames,
+  and sort order. Return the query result as is.
+- Give each reader its table's identity key as explicit parameters, separate from
+  its optional filters. When readers have different keys, give each key its own
+  helper.
+- Group and deduplicate (`GROUP BY`, `LIMIT 1 BY`) by columns of the table's sorting
+  key alone. Aggregate every other column, for example with `any()`.
+- Before you replace a reader's internals, list what the old path guaranteed:
+  deduplication, row order, columns, `include=` support, and docstring claims. Keep
+  each guarantee, or remove it on purpose and say so.
+- When you remove an output field, remove its arguments, route query parameters,
+  `order_by` entries, and docstring mentions with it.
+- Adapt a reader for async code with `.to_async()`, bound once at module scope. When
+  you wrap a reader in `functools.partial`, a lambda, or a factory, wrap the async
+  adapter.
+
+Continue once each check below holds, and the report gives its evidence:
+
+- `reader.query(...)` and `reader(...)` return the same rows, also with an
+  `include=` that leaves out a column the reader transforms.
+- Every `GROUP BY` and `LIMIT 1 BY` column is in the table's sorting key.
+- Each guarantee on the old-path list holds, or the PR names its removal.
+- A search for each removed field finds no argument, route query parameter,
+  `order_by` entry, or docstring that still uses it.
+- `as_async(fetcher) is fetcher` for each reader or fetcher that a route binds.
+
+## 5. Expose costs and mirrors
 
 - Bound expensive or metered endpoints before exposing them. Choose the applicable
   authentication, timeout, concurrency, rate, input/window, turn/tool, and result
@@ -86,7 +121,7 @@ does not repeatedly re-parse or re-check the same contract.
 Continue once every costly path has an explicit ceiling and every duplicated
 contract has a visible owner and drift check.
 
-## 5. Prove the deployed seam
+## 6. Prove the deployed seam
 
 - Test the lowest meaningful typed boundary and its malformed shapes.
 - Tie each new test to one acceptance criterion or one observed failure. Do not
@@ -94,6 +129,11 @@ contract has a visible owner and drift check.
 - Extend the existing suite for the touched surface. Create a new test file
   only when no suite covers that surface.
 - Exercise resource-limit and failure paths before relying on happy-path tests.
+- Give each new query path a ClickHouse test that CI runs. Those tests skip when no
+  local `clickhouse` binary exists. Install the release that
+  `CLICKHOUSE_RELEASE_TAG` in `.github/workflows/spade-ci.yaml` names, from
+  `ClickHouse/ClickHouse` releases, and put it on `PATH`. Run pytest with `-rs`, so
+  a skip shows.
 - Import the real application, assert the exact route is present, and assert any
   obsolete route is absent when routing changed.
 - Prove downstream response or event compatibility at the consumer boundary.
@@ -101,4 +141,5 @@ contract has a visible owner and drift check.
   appropriate to the change.
 
 Finish only when the actual application contract, invalid-input path, and applicable
-runtime ceilings are proven, with any unavailable proof reported explicitly.
+runtime ceilings are proven, every test the change relies on ran instead of
+skipping, and any unavailable proof is reported explicitly.
