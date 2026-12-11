@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "engineering",
   "displayName": "Engineering",
-  "version": "0.2.14",
+  "version": "0.2.15",
   "description": "Project control, planning, implementation, code review, debugging, and code taste.",
   "author": {
     "name": "Simon Taggart",
