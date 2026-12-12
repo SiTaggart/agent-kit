@@ -12,7 +12,6 @@
 # ============================================================================
 
 required_fields:
-
   name:
     type: string
     pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"
@@ -28,17 +27,15 @@ required_fields:
     type: object
     description: "Three-tier metric configuration"
     required_children:
-
       primary:
         type: object
         description: "The metric the loop optimizes against"
         required_children:
-
           type:
             type: enum
             values:
-              - hard    # scalar metric from measurement command (e.g., build time, test pass rate)
-              - judge   # LLM-as-judge quality score from sampled outputs
+              - hard # scalar metric from measurement command (e.g., build time, test pass rate)
+              - judge # LLM-as-judge quality score from sampled outputs
             description: "Whether the primary metric comes from the measurement command directly or from LLM-as-judge evaluation"
 
           name:
@@ -54,7 +51,6 @@ required_fields:
             description: "Whether higher or lower is better"
 
         optional_children:
-
           baseline:
             type: number
             default: null
@@ -86,7 +82,6 @@ required_fields:
               description: "Human-readable explanation of what this gate catches"
 
     optional_children:
-
       diagnostics:
         type: array
         default: []
@@ -206,8 +201,8 @@ required_fields:
           mode:
             type: enum
             values:
-              - stable   # run once, trust the result
-              - repeat   # run N times, aggregate
+              - stable # run once, trust the result
+              - repeat # run N times, aggregate
             default: stable
         optional_children:
           repeat_count:
@@ -257,7 +252,6 @@ required_fields:
 # ============================================================================
 
 optional_fields:
-
   execution:
     type: object
     default: { mode: "parallel", backend: "worktree", max_concurrent: 4 }
@@ -266,14 +260,14 @@ optional_fields:
       mode:
         type: enum
         values:
-          - parallel  # run experiments simultaneously (default)
-          - serial    # run one at a time
+          - parallel # run experiments simultaneously (default)
+          - serial # run one at a time
         default: parallel
       backend:
         type: enum
         values:
-          - worktree  # git worktrees for isolation (default)
-          - codex     # Codex sandboxes for isolation
+          - worktree # git worktrees for isolation (default)
+          - codex # Codex sandboxes for isolation
         default: worktree
       max_concurrent:
         type: integer
@@ -283,8 +277,8 @@ optional_fields:
       codex_security:
         type: enum
         values:
-          - full-auto                                # --full-auto (workspace write)
-          - yolo                                     # --dangerously-bypass-approvals-and-sandbox
+          - full-auto # --full-auto (workspace write)
+          - yolo # --dangerously-bypass-approvals-and-sandbox
         default: null
         description: "Codex security posture. If null, user is asked once per session."
 
@@ -296,8 +290,8 @@ optional_fields:
       port_strategy:
         type: enum
         values:
-          - parameterized  # use env var for port
-          - none           # no port parameterization needed
+          - parameterized # use env var for port
+          - none # no port parameterization needed
         default: null
         description: "If null, auto-detected during Phase 1 parallelism probe"
       port_env_var:

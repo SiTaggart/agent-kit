@@ -48,4 +48,4 @@ Preserve port-local files that upstream does not have: `skills/setup-pstack/` (t
 
 ## Proof
 
-`models.json` keeps each role's provider, model, and effort unless the pull request explains the change. The pin commit exists upstream, and its plugin version matches the recorded pin. Every markdown link in the plugin resolves. The plugin does not contain this skill. These pass from the repository root: `bun install --frozen-lockfile`, `bun run validate`, `bun run test`, `bun run lint`, and `bun run type-check`.
+`models.json` keeps each role's provider, model, and effort unless the pull request explains the change. The pin commit exists upstream, and its plugin version matches the recorded pin. Every markdown link in the plugin resolves. The plugin does not contain this skill. These pass from the repository root: `bun install --frozen-lockfile`, `bun run validate`, `bun run test`, `bun run check`, and `bun run type-check`.

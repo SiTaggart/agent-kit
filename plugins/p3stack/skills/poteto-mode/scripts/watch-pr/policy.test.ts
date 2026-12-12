@@ -13,12 +13,7 @@ import {
   runSimple,
   selectTierMajorStackDecision,
 } from "./policy.ts";
-import {
-  fakeReader,
-  failedCheck,
-  passingCheck,
-  pendingCheck,
-} from "./fakes.test-helper.ts";
+import { fakeReader, failedCheck, passingCheck, pendingCheck } from "./fakes.test-helper.ts";
 import type {
   GitHubReader,
   NonEmpty,
@@ -31,25 +26,24 @@ import type {
 import { parsePrNumber } from "./types.ts";
 
 const context = (number: number): PrContext => ({
+  number: parsePrNumber(number),
   owner: "owner",
   repo: "repo",
-  number: parsePrNumber(number),
 });
+
 const options = {
+  allowDraft: false,
   interval: 10,
+  maxQueryErrors: 5,
   sweepInterval: 300,
   timeout: 0,
-  maxQueryErrors: 5,
-  allowDraft: false,
 } satisfies PollingOptions;
 
 describe("readiness truth table", () => {
   it("covers every specified row and every UNKNOWN rollup value", () => {
-    const cases: readonly [
-      PullRequestFacts["mergeStateStatus"],
-      RollupState,
-      "allowed" | "refused",
-    ][] = [
+    const cases: ReadonlyArray<
+      [PullRequestFacts["mergeStateStatus"], RollupState, "allowed" | "refused"]
+    > = [
       ["BLOCKED", "FAILURE", "refused"],
       ["BLOCKED", "ERROR", "refused"],
       ["BLOCKED", "PENDING", "allowed"],
@@ -62,31 +56,36 @@ describe("readiness truth table", () => {
       ["UNKNOWN", null, "allowed"],
       ["CLEAN", "SUCCESS", "allowed"],
     ];
+
     for (const [mergeStateStatus, headRollupState, expected] of cases) {
-      expect(
-        assessGitHubMerge({ mergeStateStatus, headRollupState }).kind
-      ).toBe(expected);
+      expect(assessGitHubMerge({ headRollupState, mergeStateStatus }).kind).toBe(expected);
     }
   });
 
   it("turns a clean visible list plus GitHub refusal into an explicit CI blocker", async () => {
     const reader = fakeReader({
-      facts: { mergeStateStatus: "BLOCKED" },
-      fastPath: { kind: "checks", checks: [passingCheck()] },
       commitRollups: [{ oid: "head", state: "FAILURE" }],
+      facts: { mergeStateStatus: "BLOCKED" },
+      fastPath: { checks: [passingCheck()], kind: "checks" },
     });
+
     const snapshot = await readSnapshot({
-      reader,
+      allowDraft: false,
       context: context(1),
       pendingHistory: "include",
-      allowDraft: false,
+      reader,
     });
+
     expect(snapshot.kind).toBe("open");
-    if (snapshot.kind !== "open") throw new Error("expected open snapshot");
+
+    if (snapshot.kind !== "open") {
+      throw new Error("expected open snapshot");
+    }
+
     expect(snapshot.ci.kind).toBe("ci-github-rejected");
     expect(classifyPr(snapshot)).toMatchObject({
-      kind: "blocker",
       blocker: { kind: "failing-checks" },
+      kind: "blocker",
     });
   });
 });
@@ -94,59 +93,63 @@ describe("readiness truth table", () => {
 describe("snapshot query planning", () => {
   it("does not query commit rollups while queued checks are pending", async () => {
     const reader = fakeReader({
-      fastPath: { kind: "checks", checks: [pendingCheck()] },
+      fastPath: { checks: [pendingCheck()], kind: "checks" },
     });
+
     const snapshot = await readSnapshot({
-      reader,
+      allowDraft: false,
       context: context(2),
       pendingHistory: "omit",
-      allowDraft: false,
+      reader,
     });
+
     expect(snapshot.kind).toBe("open");
-    if (snapshot.kind !== "open") throw new Error("expected open snapshot");
+
+    if (snapshot.kind !== "open") {
+      throw new Error("expected open snapshot");
+    }
+
     expect(snapshot.ci.kind).toBe("ci-pending");
-    expect(reader.calls).toEqual([
-      "pullRequest",
-      "reviewThreadPage:null",
-      "checksFastPath",
-    ]);
+    expect(reader.calls).toEqual(["pullRequest", "reviewThreadPage:null", "checksFastPath"]);
   });
 
   it("queries rollups for settled and failed lists", async () => {
     const settled = fakeReader();
     await readSnapshot({
-      reader: settled,
+      allowDraft: false,
       context: context(3),
       pendingHistory: "omit",
-      allowDraft: false,
+      reader: settled,
     });
     expect(settled.calls).toContain("commitRollups");
 
     const failed = fakeReader({
-      fastPath: { kind: "checks", checks: [failedCheck()] },
+      fastPath: { checks: [failedCheck()], kind: "checks" },
     });
+
     await readSnapshot({
-      reader: failed,
+      allowDraft: false,
       context: context(4),
       pendingHistory: "omit",
-      allowDraft: false,
+      reader: failed,
     });
     expect(failed.calls).toContain("commitRollups");
   });
 
   it("short-circuits merged rows before threads and checks", async () => {
     const reader = fakeReader({
-      facts: { state: "MERGED", mergedAt: "2026-07-26T00:00:00Z" },
+      facts: { mergedAt: "2026-07-26T00:00:00Z", state: "MERGED" },
     });
+
     expect(
       (
         await readSnapshot({
-          reader,
+          allowDraft: false,
           context: context(5),
           pendingHistory: "include",
-          allowDraft: false,
+          reader,
         })
-      ).kind
+      ).kind,
     ).toBe("merged");
     expect(reader.calls).toEqual(["pullRequest"]);
   });
@@ -154,90 +157,93 @@ describe("snapshot query planning", () => {
 
 it("scans stacks tier-major so an upstack conflict outranks frontier CI", async () => {
   const frontier = await readSnapshot({
-    reader: fakeReader({
-      fastPath: { kind: "checks", checks: [failedCheck()] },
-      commitRollups: [{ oid: "head", state: "FAILURE" }],
-    }),
+    allowDraft: false,
     context: context(10),
     pendingHistory: "omit",
-    allowDraft: false,
+    reader: fakeReader({
+      commitRollups: [{ oid: "head", state: "FAILURE" }],
+      fastPath: { checks: [failedCheck()], kind: "checks" },
+    }),
   });
+
   const upstack = await readSnapshot({
-    reader: fakeReader({ facts: { mergeable: "CONFLICTING" } }),
+    allowDraft: false,
     context: context(11),
     pendingHistory: "omit",
-    allowDraft: false,
+    reader: fakeReader({ facts: { mergeable: "CONFLICTING" } }),
   });
+
   const decision = selectTierMajorStackDecision([frontier, upstack]);
   expect(decision).toMatchObject({
-    kind: "blocker",
     blocker: { kind: "merge-conflicts", pr: { number: 11 } },
+    kind: "blocker",
   });
 });
 
 it("attributes a stack wait to the PR whose checks are pending, not the bottom", async () => {
   const readyBottom = await readSnapshot({
-    reader: fakeReader(),
+    allowDraft: false,
     context: context(20),
     pendingHistory: "omit",
-    allowDraft: false,
+    reader: fakeReader(),
   });
+
   const pendingUpstack = await readSnapshot({
-    reader: fakeReader({
-      fastPath: { kind: "checks", checks: [pendingCheck("upstack-build")] },
-    }),
+    allowDraft: false,
     context: context(21),
     pendingHistory: "omit",
-    allowDraft: false,
+    reader: fakeReader({
+      fastPath: { checks: [pendingCheck("upstack-build")], kind: "checks" },
+    }),
   });
+
   const decision = selectTierMajorStackDecision([readyBottom, pendingUpstack]);
   expect(decision).toMatchObject({
-    kind: "waiting",
     frontier: { number: 21 },
+    kind: "waiting",
     pending: [{ name: "upstack-build" }],
   });
 });
 
 it("waits on a draft while checks are pending, then reports the draft gate", async () => {
   const pending = await readSnapshot({
-    reader: fakeReader({
-      facts: { isDraft: true },
-      fastPath: { kind: "checks", checks: [pendingCheck()] },
-    }),
+    allowDraft: false,
     context: context(12),
     pendingHistory: "omit",
-    allowDraft: false,
+    reader: fakeReader({
+      facts: { isDraft: true },
+      fastPath: { checks: [pendingCheck()], kind: "checks" },
+    }),
   });
+
   expect(classifyPr(pending).kind).toBe("waiting");
 
   const settled = await readSnapshot({
-    reader: fakeReader({ facts: { isDraft: true } }),
+    allowDraft: false,
     context: context(12),
     pendingHistory: "omit",
-    allowDraft: false,
+    reader: fakeReader({ facts: { isDraft: true } }),
   });
+
   expect(classifyPr(settled)).toMatchObject({
-    kind: "blocker",
     blocker: { kind: "merge-gate", reason: "draft-pr" },
+    kind: "blocker",
   });
 });
 
-describe("queued-stack cadence", () => {
-  async function openSnapshot(pr: PrContext) {
-    return readSnapshot({
-      reader: fakeReader(),
-      context: pr,
-      pendingHistory: "omit",
-      allowDraft: false,
-    });
-  }
+async function openSnapshot(pr: PrContext) {
+  return readSnapshot({
+    allowDraft: false,
+    context: pr,
+    pendingHistory: "omit",
+    reader: fakeReader(),
+  });
+}
 
+describe("queued-stack cadence", () => {
   it("drops a sweep head only after its snapshot succeeds", async () => {
-    const queue = [
-      context(20),
-      context(21),
-      context(22),
-    ] satisfies NonEmpty<PrContext>;
+    const queue = [context(20), context(21), context(22)] satisfies NonEmpty<PrContext>;
+
     let state = createQueueState(queue, 0);
     const first = await openSnapshot(queue[0]);
     state = applyQueueSnapshot(state, first, 0, options).state;
@@ -257,7 +263,8 @@ describe("queued-stack cadence", () => {
     const middle = context(21);
     const base = fakeReader();
     let failNext = true;
-    const timeline: string[] = [];
+    const timeline: Array<string> = [];
+
     const reader = {
       ...base,
       async pullRequest(pr: PrContext) {
@@ -265,21 +272,25 @@ describe("queued-stack cadence", () => {
           failNext = false;
           timeline.push(`fail:${pr.number}`);
           throw new WatcherQueryError({
+            code: 1,
+            detail: "rate limited",
             kind: "command-exit",
             retryable: true,
-            detail: "rate limited",
-            code: 1,
           });
         }
+
         timeline.push(`read:${pr.number}`);
+
         return base.pullRequest(pr);
       },
     } satisfies GitHubReader;
+
     let now = 0;
     let sleeps = 0;
+
     const running = runQueued({
+      contexts: [context(20), middle, context(22)],
       dependencies: {
-        reader,
         clock: {
           now: () => now,
           observedAt: () => "2026-07-26T00:00:00.000Z",
@@ -287,17 +298,21 @@ describe("queued-stack cadence", () => {
             timeline.push("sleep");
             now += seconds;
             sleeps += 1;
-            if (sleeps === 2) throw new Error("stop after resume proof");
+
+            if (sleeps === 2) {
+              throw new Error("stop after resume proof");
+            }
           },
         },
         emit(verdict) {
           timeline.push(`emit:${verdict.kind}`);
         },
+        reader,
       },
-      contexts: [context(20), middle, context(22)],
       options,
     });
-    await expect(running).rejects.toThrow("stop after resume proof");
+
+    expect(running).rejects.toThrow("stop after resume proof");
     expect(timeline).toEqual([
       "emit:QUEUE",
       "read:20",
@@ -315,23 +330,15 @@ describe("queued-stack cadence", () => {
   it("emits a completed sweep only after its final successful snapshot", async () => {
     const queue = [context(30), context(31)] satisfies NonEmpty<PrContext>;
     let state = createQueueState(queue, 0);
-    const first = applyQueueSnapshot(
-      state,
-      await openSnapshot(queue[0]),
-      0,
-      options
-    );
+
+    const first = applyQueueSnapshot(state, await openSnapshot(queue[0]), 0, options);
+
     expect(first.completedSweepRows).toBeNull();
     state = first.state;
-    const second = applyQueueSnapshot(
-      state,
-      await openSnapshot(queue[1]),
-      5,
-      options
-    );
-    expect(
-      second.completedSweepRows?.map((row) => Number(row.context.number))
-    ).toEqual([30, 31]);
+
+    const second = applyQueueSnapshot(state, await openSnapshot(queue[1]), 5, options);
+
+    expect(second.completedSweepRows?.map((row) => Number(row.context.number))).toEqual([30, 31]);
     expect(second.state.nextSweepAt).toBe(305);
   });
 
@@ -340,7 +347,8 @@ describe("queued-stack cadence", () => {
     const two = context(41);
     const base = fakeReader();
     const reads = new Map<number, number>();
-    const timeline: string[] = [];
+    const timeline: Array<string> = [];
+
     const reader = {
       ...base,
       async pullRequest(pr: PrContext) {
@@ -348,21 +356,24 @@ describe("queued-stack cadence", () => {
         const facts = await base.pullRequest(pr);
         const count = (reads.get(pr.number) ?? 0) + 1;
         reads.set(pr.number, count);
+
         return pr.number === one.number && count > 1
           ? {
               ...facts,
-              state: "MERGED" as const,
               mergedAt: "2026-07-26T00:00:00Z",
+              state: "MERGED" as const,
             }
           : facts;
       },
     } satisfies GitHubReader;
+
     let now = 0;
     let sleeps = 0;
-    const emitted: ProgressVerdict[] = [];
+    const emitted: Array<ProgressVerdict> = [];
+
     const running = runQueued({
+      contexts: [one, two],
       dependencies: {
-        reader,
         clock: {
           now: () => now,
           observedAt: () => "2026-07-26T00:00:00.000Z",
@@ -370,18 +381,22 @@ describe("queued-stack cadence", () => {
             timeline.push("sleep");
             now += seconds;
             sleeps += 1;
-            if (sleeps === 2) throw new Error("stop after advance proof");
+
+            if (sleeps === 2) {
+              throw new Error("stop after advance proof");
+            }
           },
         },
         emit(verdict) {
           emitted.push(verdict);
           timeline.push(`emit:${verdict.kind}`);
         },
+        reader,
       },
-      contexts: [one, two],
       options,
     });
-    await expect(running).rejects.toThrow("stop after advance proof");
+
+    expect(running).rejects.toThrow("stop after advance proof");
     expect(emitted.some((event) => event.kind === "ADVANCE")).toBe(true);
     const firstSleep = timeline.indexOf("sleep");
     expect(timeline.slice(firstSleep, firstSleep + 5)).toEqual([
@@ -396,19 +411,22 @@ describe("queued-stack cadence", () => {
   it("deduplicates identical waits and schedules the next due sweep", async () => {
     const queue = [context(50)] satisfies NonEmpty<PrContext>;
     let state = createQueueState(queue, 0);
-    state = applyQueueSnapshot(
-      state,
-      await openSnapshot(queue[0]),
-      0,
-      options
-    ).state;
+    state = applyQueueSnapshot(state, await openSnapshot(queue[0]), 0, options).state;
     const first = evaluateQueue(state, 0, options);
     expect(first.kind).toBe("waiting");
-    if (first.kind !== "waiting") throw new Error("expected waiting");
+
+    if (first.kind !== "waiting") {
+      throw new Error("expected waiting");
+    }
+
     expect(first.emit).toBe(true);
     const second = evaluateQueue(first.state, 10, options);
     expect(second.kind).toBe("waiting");
-    if (second.kind !== "waiting") throw new Error("expected waiting");
+
+    if (second.kind !== "waiting") {
+      throw new Error("expected waiting");
+    }
+
     expect(second.emit).toBe(false);
     expect(planQueue(second.state, 300).work?.kind).toBe("whole-stack-sweep");
   });
@@ -420,63 +438,94 @@ it("uses the specified retry floor and cap", () => {
   expect(queryBackoffSeconds(60, 4)).toBe(300);
 });
 
-
 describe("polling deadline sleeps", () => {
   for (const mode of ["single", "queued-stack", "query-retry"] as const) {
     it(`caps ${mode} sleeps at the configured deadline`, async () => {
       let now = 0;
-      const sleeps: number[] = [];
-      const pending = fakeReader({ fastPath: { kind: "checks", checks: [pendingCheck()] } });
-      const reader = mode === "query-retry"
-        ? { ...pending, async pullRequest(): Promise<PullRequestFacts> {
-          throw new WatcherQueryError({ kind: "command-exit", retryable: true, code: 1, detail: "temporary failure" });
-        } }
-        : pending;
+      const sleeps: Array<number> = [];
+      const pending = fakeReader({ fastPath: { checks: [pendingCheck()], kind: "checks" } });
+
+      const reader =
+        mode === "query-retry"
+          ? {
+              ...pending,
+              async pullRequest(): Promise<PullRequestFacts> {
+                throw new WatcherQueryError({
+                  code: 1,
+                  detail: "temporary failure",
+                  kind: "command-exit",
+                  retryable: true,
+                });
+              },
+            }
+          : pending;
+
       const dependencies = {
-        reader,
         clock: {
           now: () => now,
           observedAt: () => "2026-07-26T00:00:00.000Z",
-          async sleep(seconds: number) { sleeps.push(seconds); now += seconds; },
+          async sleep(seconds: number) {
+            sleeps.push(seconds);
+            now += seconds;
+          },
         },
         emit() {},
+        reader,
       };
+
       const polling = { ...options, interval: 60, timeout: 5 };
-      const result = mode === "queued-stack"
-        ? await runQueued({ dependencies, contexts: [context(1)], options: polling })
-        : await runSimple({ dependencies, contexts: [context(1)], mode: "single", statusOnly: false, options: polling });
+
+      const result =
+        mode === "queued-stack"
+          ? await runQueued({ contexts: [context(1)], dependencies, options: polling })
+          : await runSimple({
+              contexts: [context(1)],
+              dependencies,
+              mode: "single",
+              options: polling,
+              statusOnly: false,
+            });
+
       expect(result.kind).toBe("TIMEOUT");
       expect(sleeps).toEqual([5]);
       expect(now).toBe(5);
     });
   }
+
   it("preserves the polling interval when the deadline is disabled", async () => {
     let now = 0;
     let reads = 0;
-    const sleeps: number[] = [];
-    const pending = fakeReader({ fastPath: { kind: "checks", checks: [pendingCheck()] } });
-    const passed = fakeReader({ fastPath: { kind: "checks", checks: [passingCheck()] } });
+    const sleeps: Array<number> = [];
+    const pending = fakeReader({ fastPath: { checks: [pendingCheck()], kind: "checks" } });
+    const passed = fakeReader({ fastPath: { checks: [passingCheck()], kind: "checks" } });
+
     const result = await runSimple({
+      contexts: [context(1)],
       dependencies: {
+        clock: {
+          now: () => now,
+          observedAt: () => "2026-07-26T00:00:00.000Z",
+          async sleep(seconds) {
+            sleeps.push(seconds);
+            now += seconds;
+          },
+        },
+        emit() {},
         reader: {
           ...pending,
           async checksFastPath(pr) {
             reads += 1;
+
             return reads === 1 ? pending.checksFastPath(pr) : passed.checksFastPath(pr);
           },
         },
-        clock: {
-          now: () => now,
-          observedAt: () => "2026-07-26T00:00:00.000Z",
-          async sleep(seconds) { sleeps.push(seconds); now += seconds; },
-        },
-        emit() {},
       },
-      contexts: [context(1)], mode: "single", statusOnly: false,
+      mode: "single",
       options: { ...options, interval: 60, timeout: 0 },
+      statusOnly: false,
     });
+
     expect(result.kind).toBe("READY");
     expect(sleeps).toEqual([60]);
   });
-
 });

@@ -9,8 +9,6 @@
   "homepage": "https://github.com/SiTaggart/agent-kit",
   "repository": "https://github.com/SiTaggart/agent-kit",
   "license": "MIT",
-  "keywords": [
-    "hooks"
-  ],
+  "keywords": ["hooks"],
   "hooks": "./hooks/cursor.json"
 }

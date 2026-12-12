@@ -1,20 +1,20 @@
 {
-	"folders": [
-		{
-			"path": "."
-		},
-		{
-			"path": "../.codex"
-		},
-		{
-			"path": "../.claude"
-		},
-		{
-			"path": "../.config/opencode"
-		},
-		{
-			"path": "../.hermes"
-		}
-	],
-	"settings": {}
+  "folders": [
+    {
+      "path": ".",
+    },
+    {
+      "path": "../.codex",
+    },
+    {
+      "path": "../.claude",
+    },
+    {
+      "path": "../.config/opencode",
+    },
+    {
+      "path": "../.hermes",
+    },
+  ],
+  "settings": {},
 }

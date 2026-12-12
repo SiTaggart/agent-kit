@@ -1,5 +1,5 @@
 interface:
   display_name: Reframe
-  short_description: 'PStack: Reframe'
+  short_description: "PStack: Reframe"
 policy:
   allow_implicit_invocation: false

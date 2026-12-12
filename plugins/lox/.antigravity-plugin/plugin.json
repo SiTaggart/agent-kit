@@ -9,11 +9,5 @@
   },
   "homepage": "https://github.com/lox/agent-skills",
   "repository": "https://github.com/SiTaggart/agent-kit",
-  "keywords": [
-    "lox",
-    "review",
-    "simplicity",
-    "planning",
-    "pull-requests"
-  ]
+  "keywords": ["lox", "review", "simplicity", "planning", "pull-requests"]
 }

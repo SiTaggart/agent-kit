@@ -1,12 +1,60 @@
 import { afterEach, expect, test } from "bun:test";
-import { cp, symlink } from "fs/promises";
-import path from "path";
+import { isJson, isJsonObject, isString, type JsonObject } from "../src/json";
+import { cp, symlink } from "node:fs/promises";
+import path from "node:path";
 import { makeTempRoot, removeTempRoot } from "./helpers";
 
-const tempRoots: string[] = [];
-const hookPath = path.resolve(import.meta.dir, "..", "plugins", "hooks", "hooks", "scripts", "prevent-main-commit.sh");
-const cursorWrapperPath = path.resolve(import.meta.dir, "..", "plugins", "hooks", "hooks", "scripts", "cursor-shell-hook.sh");
-const antigravityWrapperPath = path.resolve(import.meta.dir, "..", "plugins", "hooks", "hooks", "scripts", "antigravity-shell-hook.sh");
+const tempRoots: Array<string> = [];
+
+function wrapperObject(text: string): JsonObject {
+  const parsed = JSON.parse(text);
+
+  if (!isJson(parsed) || !isJsonObject(parsed)) {
+    throw new Error("wrapper stdout was not a JSON object");
+  }
+
+  return parsed;
+}
+
+function wrapperString(body: JsonObject, field: string): string {
+  const value = body[field];
+
+  if (value === undefined || !isString(value)) {
+    throw new Error(`wrapper stdout is missing ${field}`);
+  }
+
+  return value;
+}
+
+const hookPath = path.resolve(
+  import.meta.dir,
+  "..",
+  "plugins",
+  "hooks",
+  "hooks",
+  "scripts",
+  "prevent-main-commit.sh",
+);
+
+const cursorWrapperPath = path.resolve(
+  import.meta.dir,
+  "..",
+  "plugins",
+  "hooks",
+  "hooks",
+  "scripts",
+  "cursor-shell-hook.sh",
+);
+
+const antigravityWrapperPath = path.resolve(
+  import.meta.dir,
+  "..",
+  "plugins",
+  "hooks",
+  "hooks",
+  "scripts",
+  "antigravity-shell-hook.sh",
+);
 
 afterEach(async () => {
   await Promise.all(tempRoots.map(removeTempRoot));
@@ -16,27 +64,34 @@ afterEach(async () => {
 test("hook commands run with only the Hooks plugin installed", async () => {
   const installedRoot = await makeTempRoot("installed-hooks-");
   tempRoots.push(installedRoot);
-  await cp(path.resolve(import.meta.dir, "..", "plugins", "hooks"), installedRoot, { recursive: true });
+  await cp(path.resolve(import.meta.dir, "..", "plugins", "hooks"), installedRoot, {
+    recursive: true,
+  });
   const claudeConfig = await Bun.file(path.join(installedRoot, "hooks/hooks.json")).json();
   const cursorConfig = await Bun.file(path.join(installedRoot, "hooks/cursor.json")).json();
   const antigravityConfig = await Bun.file(path.join(installedRoot, "hooks.json")).json();
+
   const commands = [
     claudeConfig.hooks.PreToolUse[0].hooks[0].command,
     cursorConfig.hooks.beforeShellExecution[0].command,
     antigravityConfig["agent-kit-safeguards"].PreToolUse[0].hooks[0].command,
   ];
+
   for (const command of commands) {
     const child = Bun.spawn(["/bin/bash", "-c", command], {
       cwd: installedRoot,
       env: { ...process.env, CLAUDE_PLUGIN_ROOT: installedRoot },
-      stdin: new Blob([JSON.stringify({
-        command: "git status",
-        toolCall: { name: "run_command", args: { CommandLine: "git status" } },
-        cwd: installedRoot,
-      })]),
-      stdout: "pipe",
       stderr: "pipe",
+      stdin: new Blob([
+        JSON.stringify({
+          command: "git status",
+          cwd: installedRoot,
+          toolCall: { args: { CommandLine: "git status" }, name: "run_command" },
+        }),
+      ]),
+      stdout: "pipe",
     });
+
     expect(await child.exited).toBe(0);
     expect(await new Response(child.stderr).text()).toBe("");
   }
@@ -92,17 +147,14 @@ test.each([
   "dd if=/dev/zero of=/dev/disk1",
   "mkfs.ext4 /dev/disk1",
   "diskutil eraseDisk APFS Empty /dev/disk4",
-])(
-  "blocks destructive command: %s",
-  async (command) => {
-    const result = await runHook({
-      input: JSON.stringify({ tool_input: { command } }),
-    });
+])("blocks destructive command: %s", async (command) => {
+  const result = await runHook({
+    input: JSON.stringify({ tool_input: { command } }),
+  });
 
-    expect(result.exitCode).toBe(2);
-    expect(result.stderr).toContain("Blocked:");
-  },
-);
+  expect(result.exitCode).toBe(2);
+  expect(result.stderr).toContain("Blocked:");
+});
 
 test.each([
   'orca worktree rm --worktree "path:/tmp/x"',
@@ -111,16 +163,13 @@ test.each([
   "rm file.txt",
   "rm -f file.txt",
   "chown --reference=other file.txt",
-])(
-  "allows non-recursive command: %s",
-  async (command) => {
-    const result = await runHook({
-      input: JSON.stringify({ tool_input: { command } }),
-    });
+])("allows non-recursive command: %s", async (command) => {
+  const result = await runHook({
+    input: JSON.stringify({ tool_input: { command } }),
+  });
 
-    expect(result.exitCode).toBe(0);
-  },
-);
+  expect(result.exitCode).toBe(0);
+});
 
 test("allows non-commit commands", async () => {
   const result = await runHook({
@@ -149,10 +198,12 @@ test("allows push with force-with-lease", async () => {
 
 test("extracts commands without jq on PATH", async () => {
   const pathWithoutJq = await makePathWithoutJq();
+
   const allowed = await runHook({
     env: { PATH: pathWithoutJq },
     input: JSON.stringify({ tool_input: { command: "git status" } }),
   });
+
   const blocked = await runHook({
     env: { PATH: pathWithoutJq },
     input: JSON.stringify({ command: "rm -rf build", cwd: "/tmp", sandbox: false }),
@@ -175,23 +226,20 @@ test("Cursor wrapper prints deny JSON for rm -rf build", async () => {
   const result = await runCursorWrapper({
     input: JSON.stringify({ command: "rm -rf build", cwd: "/tmp", sandbox: false }),
   });
-  const body = JSON.parse(result.stdout) as {
-    permission: string;
-    agent_message?: string;
-    user_message?: string;
-  };
 
-  expect(body.permission).toBe("deny");
-  expect(body.agent_message).toContain("Blocked:");
-  expect(body.user_message).toContain("Blocked:");
+  const body = wrapperObject(result.stdout);
+
+  expect(wrapperString(body, "permission")).toBe("deny");
+  expect(wrapperString(body, "agent_message")).toContain("Blocked:");
+  expect(wrapperString(body, "user_message")).toContain("Blocked:");
 });
 
 test("Antigravity wrapper exits 0 with allow JSON for git status", async () => {
   const result = await runAntigravityWrapper({
     input: JSON.stringify({
-      hookEventName: "PreToolUse",
-      toolCall: { id: "toolu_01", name: "run_command", args: { CommandLine: "git status" } },
       cwd: "/tmp",
+      hookEventName: "PreToolUse",
+      toolCall: { args: { CommandLine: "git status" }, id: "toolu_01", name: "run_command" },
     }),
   });
 
@@ -202,16 +250,17 @@ test("Antigravity wrapper exits 0 with allow JSON for git status", async () => {
 test("Antigravity wrapper exits 0 with deny JSON for destructive commands", async () => {
   const result = await runAntigravityWrapper({
     input: JSON.stringify({
-      hookEventName: "PreToolUse",
-      toolCall: { id: "toolu_01", name: "run_command", args: { CommandLine: "rm -rf build" } },
       cwd: "/tmp",
+      hookEventName: "PreToolUse",
+      toolCall: { args: { CommandLine: "rm -rf build" }, id: "toolu_01", name: "run_command" },
     }),
   });
-  const body = JSON.parse(result.stdout) as { decision: string; reason?: string };
+
+  const body = wrapperObject(result.stdout);
 
   expect(result.exitCode).toBe(0);
-  expect(body.decision).toBe("deny");
-  expect(body.reason).toContain("Blocked:");
+  expect(wrapperString(body, "decision")).toBe("deny");
+  expect(wrapperString(body, "reason")).toContain("Blocked:");
 });
 
 test("Antigravity wrapper blocks commits on main using stdin cwd when invoked from the plugin directory", async () => {
@@ -223,25 +272,30 @@ test("Antigravity wrapper blocks commits on main using stdin cwd when invoked fr
   const result = await runAntigravityWrapper({
     cwd: pluginDir,
     input: JSON.stringify({
-      hookEventName: "PreToolUse",
-      toolCall: { id: "toolu_02", name: "run_command", args: { CommandLine: "git commit -m test" } },
       cwd: repo,
+      hookEventName: "PreToolUse",
+      toolCall: {
+        args: { CommandLine: "git commit -m test" },
+        id: "toolu_02",
+        name: "run_command",
+      },
     }),
   });
-  const body = JSON.parse(result.stdout) as { decision: string; reason?: string };
+
+  const body = wrapperObject(result.stdout);
 
   expect(result.exitCode).toBe(0);
-  expect(body.decision).toBe("deny");
-  expect(body.reason).toContain("Cannot commit directly to 'main'");
+  expect(wrapperString(body, "decision")).toBe("deny");
+  expect(wrapperString(body, "reason")).toContain("Cannot commit directly to 'main'");
 });
 
 test("Antigravity wrapper fails closed with exit 0 and deny JSON on invalid stdin", async () => {
   const result = await runAntigravityWrapper({ input: "not json" });
-  const body = JSON.parse(result.stdout) as { decision: string; reason?: string };
+  const body = wrapperObject(result.stdout);
 
   expect(result.exitCode).toBe(0);
-  expect(body.decision).toBe("deny");
-  expect(body.reason).toContain("Could not parse hook input");
+  expect(wrapperString(body, "decision")).toBe("deny");
+  expect(wrapperString(body, "reason")).toContain("Could not parse hook input");
 });
 
 interface HookRunOptions {
@@ -256,38 +310,38 @@ async function runHook(options: HookRunOptions): Promise<{ exitCode: number; std
 
 async function runCursorWrapper(
   options: HookRunOptions,
-): Promise<{ exitCode: number; stdout: string; stderr: string }> {
+): Promise<{ exitCode: number; stderr: string; stdout: string }> {
   return await runScript(cursorWrapperPath, options);
 }
 
 async function runAntigravityWrapper(
   options: HookRunOptions,
-): Promise<{ exitCode: number; stdout: string; stderr: string }> {
+): Promise<{ exitCode: number; stderr: string; stdout: string }> {
   return await runScript(antigravityWrapperPath, options);
 }
 
 async function runScript(
   scriptPath: string,
   options: HookRunOptions,
-): Promise<{ exitCode: number; stdout: string; stderr: string }> {
+): Promise<{ exitCode: number; stderr: string; stdout: string }> {
   const child = Bun.spawn(["/bin/bash", scriptPath], {
     cwd: options.cwd,
     env: {
       ...process.env,
       ...options.env,
     },
+    stderr: "pipe",
     stdin: "pipe",
     stdout: "pipe",
-    stderr: "pipe",
   });
 
-  child.stdin.write(options.input);
-  child.stdin.end();
+  void child.stdin.write(options.input);
+  void child.stdin.end();
 
   return {
     exitCode: await child.exited,
-    stdout: await new Response(child.stdout).text(),
     stderr: await new Response(child.stderr).text(),
+    stdout: await new Response(child.stdout).text(),
   };
 }
 
@@ -297,6 +351,7 @@ async function makePathWithoutJq(): Promise<string> {
   const python3 = Bun.which("python3");
   const grep = Bun.which("grep");
   const cat = Bun.which("cat");
+
   if (!python3 || !grep || !cat) {
     throw new Error("python3, grep, and cat are required for the jq-free hook test");
   }

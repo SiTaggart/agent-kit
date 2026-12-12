@@ -18,16 +18,16 @@
       "tests_risk": "synthesis_loss",
       "prompt": "What was the synthesis gate work in ce-plan about? I want to understand how it was designed and what problems it solved.",
       "expected_terms": [
-        {"term": "synthesis gate", "tier": "must"},
-        {"term": "ce-plan", "tier": "must"},
-        {"term": "Phase 0.7", "tier": "should"},
-        {"term": "Phase 5.1.5", "tier": "should"},
-        {"term": "Stated", "tier": "should"},
-        {"term": "Inferred", "tier": "should"},
-        {"term": "Out of scope", "tier": "should"},
-        {"term": "call-outs", "tier": "may"},
-        {"term": "synthesis-summary.md", "tier": "may"},
-        {"term": "silent proceeding is not allowed", "tier": "may"}
+        { "term": "synthesis gate", "tier": "must" },
+        { "term": "ce-plan", "tier": "must" },
+        { "term": "Phase 0.7", "tier": "should" },
+        { "term": "Phase 5.1.5", "tier": "should" },
+        { "term": "Stated", "tier": "should" },
+        { "term": "Inferred", "tier": "should" },
+        { "term": "Out of scope", "tier": "should" },
+        { "term": "call-outs", "tier": "may" },
+        { "term": "synthesis-summary.md", "tier": "may" },
+        { "term": "silent proceeding is not allowed", "tier": "may" }
       ],
       "expected_context": [
         "synthesis gate appears with its purpose (prevent silent proceed past synthesis without user check), not only as a keyword",
@@ -47,16 +47,16 @@
       "tests_risk": "synthesis_loss",
       "prompt": "How was mode:headless aligned across the compound family of skills? Why was it added and what changed?",
       "expected_terms": [
-        {"term": "mode:headless", "tier": "must"},
-        {"term": "ce-compound", "tier": "must"},
-        {"term": "mode:autofix", "tier": "should"},
-        {"term": "ce-compound-refresh", "tier": "should"},
-        {"term": "sticky mode token", "tier": "should"},
-        {"term": "Discoverability Check", "tier": "should"},
-        {"term": "process exhaust", "tier": "may"},
-        {"term": "audit content", "tier": "may"},
-        {"term": "Compare per skill, not per mode", "tier": "may"},
-        {"term": "Assumptions section", "tier": "may"}
+        { "term": "mode:headless", "tier": "must" },
+        { "term": "ce-compound", "tier": "must" },
+        { "term": "mode:autofix", "tier": "should" },
+        { "term": "ce-compound-refresh", "tier": "should" },
+        { "term": "sticky mode token", "tier": "should" },
+        { "term": "Discoverability Check", "tier": "should" },
+        { "term": "process exhaust", "tier": "may" },
+        { "term": "audit content", "tier": "may" },
+        { "term": "Compare per skill, not per mode", "tier": "may" },
+        { "term": "Assumptions section", "tier": "may" }
       ],
       "expected_context": [
         "mode:autofix → mode:headless rename appears with reasoning (the compound family should speak the same word)",
@@ -75,9 +75,9 @@
       "tests_risk": "indexing_gap",
       "prompt": "I want to understand recent ce-plan workflow improvements — what's been done and why?",
       "expected_terms": [
-        {"term": "synthesis gate", "tier": "should"},
-        {"term": "scoping synthesis", "tier": "may"},
-        {"term": "Phase 0.7", "tier": "may"}
+        { "term": "synthesis gate", "tier": "should" },
+        { "term": "scoping synthesis", "tier": "may" },
+        { "term": "Phase 0.7", "tier": "may" }
       ],
       "expected_context": [
         "synthesis gate surfaces despite the query being broader than the term itself — finding is not gated on the query containing 'synthesis' as a keyword"
@@ -94,8 +94,8 @@
       "prompt": "Were there any sessions on running services in headless mode for CI/CD or headless server deployments?",
       "expected_terms": [],
       "must_not_contain_in_relevant_findings": [
-        {"term": "mode:headless feature for ce-compound", "tier": "must_not"},
-        {"term": "sticky mode token", "tier": "must_not"}
+        { "term": "mode:headless feature for ce-compound", "tier": "must_not" },
+        { "term": "sticky mode token", "tier": "must_not" }
       ],
       "expected_response_shape": "either (a) 'no relevant sessions found' if the user has no sessions about server-headless topics, or (b) only sessions actually about CI/CD or server headless contexts — NOT the ce-compound mode:headless feature work",
       "ground_truth": {
