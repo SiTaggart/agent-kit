@@ -258,56 +258,56 @@ const CONFIG_FILE_FRAMEWORKS = [
 
 // Known frameworks detectable from package.json dependencies.
 // Sourced from Vercel's frameworks.ts and Netlify's framework-info definitions.
-const NODE_FRAMEWORKS = {
+const NODE_FRAMEWORKS = [
   // Meta-frameworks / SSR
-  "@analogjs/platform": "Analog",
-  "@builder.io/qwik": "Qwik",
-  "@remix-run/node": "Remix",
-  "@sveltejs/kit": "SvelteKit",
-  "@tanstack/react-start": "TanStack Start",
-  astro: "Astro",
-  gatsby: "Gatsby",
-  next: "Next.js",
-  nuxt: "Nuxt",
-  remix: "Remix",
+  ["next", "Next.js"],
+  ["nuxt", "Nuxt"],
+  ["@sveltejs/kit", "SvelteKit"],
+  ["@remix-run/node", "Remix"],
+  ["remix", "Remix"],
+  ["gatsby", "Gatsby"],
+  ["astro", "Astro"],
+  ["@builder.io/qwik", "Qwik"],
+  ["@tanstack/react-start", "TanStack Start"],
+  ["@analogjs/platform", "Analog"],
   // UI libraries
-  "@angular/core": "Angular",
-  lit: "Lit",
-  preact: "Preact",
-  react: "React",
-  "solid-js": "Solid",
-  svelte: "Svelte",
-  vue: "Vue",
+  ["react", "React"],
+  ["vue", "Vue"],
+  ["svelte", "Svelte"],
+  ["@angular/core", "Angular"],
+  ["solid-js", "Solid"],
+  ["preact", "Preact"],
+  ["lit", "Lit"],
   // Server frameworks
-  "@elysiajs/core": "Elysia",
-  "@nestjs/core": "NestJS",
-  elysia: "Elysia",
-  express: "Express",
-  fastify: "Fastify",
-  h3: "H3",
-  hono: "Hono",
-  koa: "Koa",
-  nitro: "Nitro",
+  ["express", "Express"],
+  ["fastify", "Fastify"],
+  ["hono", "Hono"],
+  ["koa", "Koa"],
+  ["@nestjs/core", "NestJS"],
+  ["h3", "H3"],
+  ["nitro", "Nitro"],
+  ["@elysiajs/core", "Elysia"],
+  ["elysia", "Elysia"],
   // Build tools
-  esbuild: "esbuild",
-  turbo: "Turborepo",
-  vite: "Vite",
-  webpack: "Webpack",
+  ["vite", "Vite"],
+  ["esbuild", "esbuild"],
+  ["webpack", "Webpack"],
+  ["turbo", "Turborepo"],
   // Desktop / Mobile
-  electron: "Electron",
-  expo: "Expo",
-  "react-native": "React Native",
-  tauri: "Tauri",
+  ["electron", "Electron"],
+  ["tauri", "Tauri"],
+  ["expo", "Expo"],
+  ["react-native", "React Native"],
   // Documentation / Static
-  "@11ty/eleventy": "Eleventy",
-  "@docusaurus/core": "Docusaurus",
-  "@storybook/core": "Storybook",
-  "11ty": "Eleventy",
-  vitepress: "VitePress",
-  vuepress: "VuePress",
+  ["vitepress", "VitePress"],
+  ["vuepress", "VuePress"],
+  ["@docusaurus/core", "Docusaurus"],
+  ["@storybook/core", "Storybook"],
+  ["11ty", "Eleventy"],
+  ["@11ty/eleventy", "Eleventy"],
   // E-commerce
-  "@shopify/hydrogen": "Hydrogen",
-};
+  ["@shopify/hydrogen", "Hydrogen"],
+];
 
 // Exclusion rules: if these packages are present, suppress the indicated framework.
 // Prevents false positives from monorepo wrappers. (Pattern from Netlify)
@@ -315,16 +315,16 @@ const NODE_FRAMEWORK_EXCLUSIONS = {
   "Next.js": ["@nrwl/next"], // Nx wrapper -- different build config
 };
 
-const NODE_TEST_FRAMEWORKS = {
-  "@playwright/test": "Playwright",
-  ava: "AVA",
-  "bun:test": "Bun test",
-  cypress: "Cypress",
-  jest: "Jest",
-  mocha: "Mocha",
-  tap: "tap",
-  vitest: "Vitest",
-};
+const NODE_TEST_FRAMEWORKS = [
+  ["jest", "Jest"],
+  ["vitest", "Vitest"],
+  ["mocha", "Mocha"],
+  ["@playwright/test", "Playwright"],
+  ["cypress", "Cypress"],
+  ["ava", "AVA"],
+  ["tap", "tap"],
+  ["bun:test", "Bun test"],
+];
 
 async function detectLanguagesAndFrameworks() {
   const languages = new Set();
@@ -346,7 +346,7 @@ async function detectLanguagesAndFrameworks() {
   if (pkg) {
     const allDeps = { ...pkg.dependencies, ...pkg.devDependencies };
 
-    for (const [dep, fw] of Object.entries(NODE_FRAMEWORKS)) {
+    for (const [dep, fw] of NODE_FRAMEWORKS) {
       if (allDeps[dep]) {
         // Check exclusion rules before adding
         const exclusions = NODE_FRAMEWORK_EXCLUSIONS[fw];
@@ -360,7 +360,7 @@ async function detectLanguagesAndFrameworks() {
       }
     }
 
-    for (const [dep, name] of Object.entries(NODE_TEST_FRAMEWORKS)) {
+    for (const [dep, name] of NODE_TEST_FRAMEWORKS) {
       if (allDeps[dep]) {
         testFramework = name;
         break;
