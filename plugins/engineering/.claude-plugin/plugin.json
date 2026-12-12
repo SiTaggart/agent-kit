@@ -9,8 +9,6 @@
   "homepage": "https://github.com/SiTaggart/agent-kit",
   "repository": "https://github.com/SiTaggart/agent-kit",
   "license": "MIT",
-  "keywords": [
-    "skills"
-  ],
+  "keywords": ["skills"],
   "skills": "./skills/"
 }

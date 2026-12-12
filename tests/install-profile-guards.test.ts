@@ -11,6 +11,7 @@ const realAssets = path.resolve(
   import.meta.dir,
   "../plugins/engineering/skills/codex-agent-team-setup/assets/agents",
 );
+
 const installModule = path.resolve(
   import.meta.dir,
   "../plugins/engineering/skills/codex-agent-team-setup/scripts/install.ts",
@@ -18,28 +19,38 @@ const installModule = path.resolve(
 
 function fingerprint(codexHome: string): string {
   const hash = createHash("sha256");
-  const files: string[] = [];
+  const files: Array<string> = [];
+
   const walk = (dir: string): void => {
-    let entries: Dirent[];
+    let entries: Array<Dirent>;
+
     try {
       entries = readdirSync(dir, { withFileTypes: true });
     } catch {
       return;
     }
+
     for (const entry of [...entries].sort((left, right) => left.name.localeCompare(right.name))) {
       const full = path.join(dir, entry.name);
-      if (entry.isDirectory()) walk(full);
-      else if (entry.isFile()) files.push(full);
+
+      if (entry.isDirectory()) {
+        walk(full);
+      } else if (entry.isFile()) {
+        files.push(full);
+      }
     }
   };
+
   walk(path.join(codexHome, "agents"));
   files.push(path.join(codexHome, "agent-kit", "managed-agents.json"));
+
   for (const file of files) {
     hash.update(path.relative(codexHome, file));
     hash.update("\0");
     hash.update(existsSync(file) ? readFileSync(file) : "MISSING");
     hash.update("\0");
   }
+
   return hash.digest("hex");
 }
 
@@ -47,13 +58,14 @@ test("a broken template or any profile conflict leaves agents and the ledger byt
   const conflictHome = await makeTempRoot("profile-conflict-");
   const brokenHome = await makeTempRoot("profile-broken-");
   const divergeRoot = await makeTempRoot("profile-diverge-");
+
   try {
     await applyProfiles({ codexHome: conflictHome });
     const reviewer = path.join(conflictHome, "agents", "reviewer.toml");
     await writeText(reviewer, `${readFileSync(reviewer, "utf8")}\n# local\n`);
     await writeText(path.join(conflictHome, "agents", "sentinel.txt"), "keep\n");
     const conflictBefore = fingerprint(conflictHome);
-    await expect(applyProfiles({ codexHome: conflictHome })).rejects.toThrow(
+    expect(applyProfiles({ codexHome: conflictHome })).rejects.toThrow(
       "Refusing to overwrite conflicting profiles: reviewer",
     );
     expect(fingerprint(conflictHome)).toBe(conflictBefore);
@@ -61,10 +73,10 @@ test("a broken template or any profile conflict leaves agents and the ledger byt
 
     const assets = path.join(brokenHome, "assets");
     cpSync(realAssets, assets, { recursive: true });
-    await applyProfiles({ codexHome: brokenHome, assetsDir: assets });
+    await applyProfiles({ assetsDir: assets, codexHome: brokenHome });
     writeFileSync(path.join(assets, "scout.toml"), "broken = [\n");
     const brokenBefore = fingerprint(brokenHome);
-    await expect(applyProfiles({ codexHome: brokenHome, assetsDir: assets })).rejects.toThrow();
+    expect(applyProfiles({ assetsDir: assets, codexHome: brokenHome })).rejects.toThrow();
     expect(fingerprint(brokenHome)).toBe(brokenBefore);
 
     const divergeAssets = path.join(divergeRoot, "assets");
@@ -73,7 +85,11 @@ test("a broken template or any profile conflict leaves agents and the ledger byt
     mkdirSync(divergeHome);
     const script = path.join(divergeRoot, "diverge.ts");
     writeFileSync(script, divergeScript(installModule));
-    const child = spawnSync(process.execPath, [script, divergeAssets, divergeHome], { encoding: "utf8" });
+
+    const child = spawnSync(process.execPath, [script, divergeAssets, divergeHome], {
+      encoding: "utf8",
+    });
+
     expect(child.status, `${child.stdout}\n${child.stderr}`).toBe(0);
   } finally {
     await Promise.all([conflictHome, brokenHome, divergeRoot].map(removeTempRoot));

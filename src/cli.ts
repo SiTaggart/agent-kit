@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-import path from "path";
+import path from "node:path";
 import { inspectCommandIndex, validatePluginBundle } from "./validate";
 
 type CliCommand = "validate" | "help";
@@ -9,12 +9,14 @@ interface CliOptions {
   root: string;
 }
 
-const COMMANDS: readonly CliCommand[] = ["validate", "help"];
+const COMMANDS: ReadonlyArray<CliCommand> = ["validate", "help"];
 
 async function main(): Promise<void> {
   const options = parseCliArgs(process.argv.slice(2));
+
   if (options.command === "help") {
     printHelp();
+
     return;
   }
 
@@ -22,19 +24,23 @@ async function main(): Promise<void> {
     validatePluginBundle(options.root),
     inspectCommandIndex(options.root),
   ]);
+
   const failures = [...bundle.failures, ...commands.failures];
+
   if (failures.length > 0) {
     for (const failure of failures) {
-      console.error(`${failure.path}: ${failure.message}`);
+      process.stderr.write(`${failure.path}: ${failure.message}\n`);
     }
+
     process.exitCode = 1;
+
     return;
   }
 
-  console.log("agent-kit marketplace plugins are valid");
+  process.stdout.write("agent-kit marketplace plugins are valid\n");
 }
 
-export function parseCliArgs(args: readonly string[]): CliOptions {
+export function parseCliArgs(args: ReadonlyArray<string>): CliOptions {
   return {
     command: parseCommand(args[0]),
     root: path.resolve(getFlagValue(args.slice(1), "--root") ?? process.cwd()),
@@ -53,8 +59,9 @@ function parseCommand(value: string | undefined): CliCommand {
   throw new Error(`Unknown command: ${value}`);
 }
 
-function getFlagValue(args: readonly string[], flag: string): string | undefined {
+function getFlagValue(args: ReadonlyArray<string>, flag: string): string | undefined {
   const index = args.indexOf(flag);
+
   return index >= 0 ? args[index + 1] : undefined;
 }
 
@@ -63,20 +70,25 @@ function isCommand(value: string): value is CliCommand {
 }
 
 function printHelp(): void {
-  console.log([
-    "Usage: bun src/cli.ts validate [options]",
-    "",
-    "Options:",
-    "  --root <path>   Marketplace repo root (defaults to cwd)",
-    "",
-    "validate   Check manifests, skills/, hook files, and slash commands.",
-  ].join("\n"));
+  process.stdout.write(
+    `${[
+      "Usage: bun src/cli.ts validate [options]",
+      "",
+      "Options:",
+      "  --root <path>   Marketplace repo root (defaults to cwd)",
+      "",
+      "validate   Check manifests, skills/, hook files, and slash commands.",
+    ].join("\n")}\n`,
+  );
 }
 
 if (import.meta.main) {
-  main().catch((error: unknown) => {
+  try {
+    await main();
+  } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    console.error(message);
+
+    process.stderr.write(`${message}\n`);
     process.exitCode = 1;
-  });
+  }
 }

@@ -9,10 +9,7 @@
   "homepage": "https://github.com/SiTaggart/agent-kit",
   "repository": "https://github.com/SiTaggart/agent-kit",
   "license": "MIT",
-  "keywords": [
-    "design",
-    "mcp"
-  ],
+  "keywords": ["design", "mcp"],
   "skills": "./skills/",
   "mcpServers": "./mcp.json"
 }

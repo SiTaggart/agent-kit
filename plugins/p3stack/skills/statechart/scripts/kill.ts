@@ -6,10 +6,15 @@ export const killGroup = (pid: number) =>
       spawn("taskkill", ["/pid", String(pid), "/t", "/f"], { stdio: "ignore" })
         .on("error", () => resolve())
         .on("exit", () => resolve());
+
       return;
     }
+
     try {
       process.kill(-pid, "SIGKILL");
-    } catch {}
+    } catch {
+      // The process group is already gone.
+    }
+
     resolve();
   });

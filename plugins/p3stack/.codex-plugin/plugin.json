@@ -31,9 +31,6 @@
       "Use $poteto-mode for this task.",
       "Use $setup-pstack to configure P3Stack models."
     ],
-    "capabilities": [
-      "Read",
-      "Write"
-    ]
+    "capabilities": ["Read", "Write"]
   }
 }

@@ -201,7 +201,7 @@ bun install --frozen-lockfile
 bun install --cwd plugins/p3stack/skills/poteto-mode/scripts --frozen-lockfile
 bun run validate
 bun run test
-bun run lint
+bun run check
 bun run type-check
 bun run --cwd plugins/p3stack/skills/poteto-mode/scripts typecheck
 ```

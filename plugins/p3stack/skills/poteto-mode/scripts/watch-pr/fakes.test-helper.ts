@@ -15,115 +15,127 @@ import type {
 import { parsePrNumber } from "./types.ts";
 
 export interface FakeReaderOptions {
+  readonly commitRollups?: ReadonlyArray<CommitRollup>;
+  readonly current?: PrContext;
   readonly facts?: Partial<Omit<PullRequestFacts, "context">>;
   readonly fastPath?: ChecksFastPath;
-  readonly rollupPages?: readonly RollupPage[];
-  readonly threads?: readonly ReviewThread[];
-  readonly threadPages?: readonly ReviewThreadPage[];
-  readonly commitRollups?: readonly CommitRollup[];
-  readonly openPullRequests?: readonly OpenPullRequest[];
+  readonly openPullRequests?: ReadonlyArray<OpenPullRequest>;
   readonly origin?: Repository | null;
-  readonly current?: PrContext;
+  readonly rollupPages?: ReadonlyArray<RollupPage>;
+  readonly threadPages?: ReadonlyArray<ReviewThreadPage>;
+  readonly threads?: ReadonlyArray<ReviewThread>;
 }
 
 function toRawThread(thread: ReviewThread): RawReviewThread {
-  return { id: thread.id, firstComment: thread.firstComment, resolved: false };
+  return { firstComment: thread.firstComment, id: thread.id, resolved: false };
 }
 
 export function passingCheck(name = "ci"): Check {
   return {
+    description: "",
     kind: "passed",
+    link: "",
     name,
     reportedState: "SUCCESS",
-    description: "",
-    link: "",
     workflow: "",
   };
 }
 
 export function pendingCheck(name = "ci"): Check {
   return {
+    description: "",
     kind: "pending",
+    link: "",
     name,
     reportedState: "PENDING",
-    description: "",
-    link: "",
     workflow: "",
   };
 }
 
 export function failedCheck(name = "ci"): Check {
   return {
+    description: "",
     kind: "failed",
+    link: "",
     name,
     reportedState: "FAILURE",
-    description: "",
-    link: "",
     workflow: "",
   };
 }
 
 export function fakeReader(
-  options: FakeReaderOptions = {}
-): GitHubReader & { readonly calls: readonly string[] } {
-  const calls: string[] = [];
+  options: FakeReaderOptions = {},
+): GitHubReader & { readonly calls: ReadonlyArray<string> } {
+  const calls: Array<string> = [];
+
   const context = options.current ?? {
+    number: parsePrNumber(1),
     owner: "owner",
     repo: "repo",
-    number: parsePrNumber(1),
   };
+
   const defaults: PullRequestFacts = {
+    baseRefName: "main",
     context,
+    headRefName: "feature",
+    headRefOid: "head",
+    isDraft: false,
     mergeable: "MERGEABLE",
+    mergedAt: null,
     mergeStateStatus: "CLEAN",
     reviewDecision: "APPROVED",
-    headRefOid: "head",
-    headRefName: "feature",
-    baseRefName: "main",
     state: "OPEN",
-    mergedAt: null,
-    isDraft: false,
   };
+
   let page = 0;
   let threadPage = 0;
+
   return {
     calls,
-    async originRepo() {
-      calls.push("originRepo");
-      return options.origin === undefined
-        ? { owner: "owner", repo: "repo" }
-        : options.origin;
-    },
-    async currentPr(pr) {
-      calls.push("currentPr");
-      return { ...context, number: pr ?? context.number };
-    },
-    async pullRequest(requested) {
-      calls.push("pullRequest");
-      return { ...defaults, ...options.facts, context: requested };
-    },
-    async openPullRequests() {
-      calls.push("openPullRequests");
-      return options.openPullRequests ?? [];
+    async checkRollupPage(_requested, after) {
+      calls.push(`checkRollupPage:${after ?? "null"}`);
+
+      return options.rollupPages?.[page++] ?? { checks: [], endCursor: null };
     },
     async checksFastPath() {
       calls.push("checksFastPath");
-      return options.fastPath ?? { kind: "checks", checks: [passingCheck()] };
-    },
-    async checkRollupPage(_requested, after) {
-      calls.push(`checkRollupPage:${after ?? "null"}`);
-      return options.rollupPages?.[page++] ?? { checks: [], endCursor: null };
-    },
-    async reviewThreadPage(_requested, after) {
-      calls.push(`reviewThreadPage:${after ?? "null"}`);
-      return options.threadPages?.[threadPage++] ?? {
-        threads: (options.threads ?? []).map(toRawThread),
-        endCursor: null,
-      };
+
+      return options.fastPath ?? { checks: [passingCheck()], kind: "checks" };
     },
     async commitRollups() {
       calls.push("commitRollups");
+
       return options.commitRollups ?? [{ oid: "head", state: "SUCCESS" }];
+    },
+    async currentPr(pr) {
+      calls.push("currentPr");
+
+      return { ...context, number: pr ?? context.number };
+    },
+    async openPullRequests() {
+      calls.push("openPullRequests");
+
+      return options.openPullRequests ?? [];
+    },
+    async originRepo() {
+      calls.push("originRepo");
+
+      return options.origin === undefined ? { owner: "owner", repo: "repo" } : options.origin;
+    },
+    async pullRequest(requested) {
+      calls.push("pullRequest");
+
+      return { ...defaults, ...options.facts, context: requested };
+    },
+    async reviewThreadPage(_requested, after) {
+      calls.push(`reviewThreadPage:${after ?? "null"}`);
+
+      return (
+        options.threadPages?.[threadPage++] ?? {
+          endCursor: null,
+          threads: (options.threads ?? []).map(toRawThread),
+        }
+      );
     },
   };
 }

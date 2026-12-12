@@ -1,19 +1,27 @@
 import { expect, test } from "bun:test";
-import path from "path";
+import path from "node:path";
 import { HARNESSES } from "../src/plugin-bundle";
 import { validatePluginBundle } from "../src/validate";
 import { readText } from "./helpers";
 
 const repoRoot = path.resolve(import.meta.dir, "..");
+
 const pluginRoot = path.join(repoRoot, "plugins/design-guide");
+
 const serverUrl = "https://design-guide.me-2c5.workers.dev/mcp";
 
 test("design-guide install files point Claude and Codex at one remote http server", async () => {
   const report = await validatePluginBundle(repoRoot);
   expect(report.failures).toEqual([]);
 
-  const claudeManifest = JSON.parse(await readText(path.join(pluginRoot, HARNESSES.claude.manifestPath)));
-  const codexManifest = JSON.parse(await readText(path.join(pluginRoot, HARNESSES.codex.manifestPath)));
+  const claudeManifest = JSON.parse(
+    await readText(path.join(pluginRoot, HARNESSES.claude.manifestPath)),
+  );
+
+  const codexManifest = JSON.parse(
+    await readText(path.join(pluginRoot, HARNESSES.codex.manifestPath)),
+  );
+
   expect(claudeManifest.version).toBe("0.1.1");
   expect(codexManifest.version).toBe(claudeManifest.version);
   expect(claudeManifest.mcpServers).toBe("./.mcp.json");
@@ -34,24 +42,35 @@ test("design-guide install files point Claude and Codex at one remote http serve
 
   for (const adapter of [HARNESSES.claude, HARNESSES.codex, HARNESSES.cursor]) {
     const catalog = JSON.parse(await readText(path.join(repoRoot, adapter.marketplacePath)));
-    const entries = catalog.plugins.filter((entry: { name: string }) => entry.name === "design-guide");
+
+    const entries = catalog.plugins.filter(
+      (entry: { name: string }) => entry.name === "design-guide",
+    );
+
     expect(entries).toHaveLength(1);
     expect(entries[0].version).toBe("0.1.1");
+
     if (adapter.kind === "codex-plugin") {
-      expect(entries[0].source).toEqual({ source: "local", path: "./plugins/design-guide" });
+      expect(entries[0].source).toEqual({ path: "./plugins/design-guide", source: "local" });
     } else {
       expect(entries[0].source).toBe("./plugins/design-guide");
     }
   }
 
-  const cursorManifest = JSON.parse(await readText(path.join(pluginRoot, HARNESSES.cursor.manifestPath)));
+  const cursorManifest = JSON.parse(
+    await readText(path.join(pluginRoot, HARNESSES.cursor.manifestPath)),
+  );
+
   expect(cursorManifest.version).toBe("0.1.1");
   expect(cursorManifest.mcpServers).toBe("./mcp.json");
   const cursorMcp = JSON.parse(await readText(path.join(pluginRoot, cursorManifest.mcpServers)));
   expect(cursorMcp.mcpServers["design-guide"].url).toBe(serverUrl);
   expect(cursorMcp.mcpServers["design-guide"].type).toBeUndefined();
 
-  const antigravityManifest = JSON.parse(await readText(path.join(pluginRoot, HARNESSES.antigravity.manifestPath)));
+  const antigravityManifest = JSON.parse(
+    await readText(path.join(pluginRoot, HARNESSES.antigravity.manifestPath)),
+  );
+
   expect(antigravityManifest.version).toBe("0.1.1");
   expect(antigravityManifest.mcpServers).toBeUndefined();
   const antigravityMcp = JSON.parse(await readText(path.join(pluginRoot, "mcp_config.json")));
@@ -83,7 +102,9 @@ test("design-guide install files point Claude and Codex at one remote http serve
   expect(skill.replaceAll("Do not web-search for more sources.", "")).not.toContain("web-search");
 
   const readme = await readText(path.join(pluginRoot, "README.md"));
-  expect(readme).toContain("codex mcp add design-guide --url https://design-guide.me-2c5.workers.dev/mcp");
+  expect(readme).toContain(
+    "codex mcp add design-guide --url https://design-guide.me-2c5.workers.dev/mcp",
+  );
   expect(readme).toContain('default_tools_approval_mode = "approve"');
   expect(readme.match(/default_tools_approval_mode = "approve"/g)).toEqual([
     'default_tools_approval_mode = "approve"',

@@ -2,22 +2,33 @@
   "name": "agent-kit",
   "version": "0.2.1",
   "private": true,
-  "type": "module",
   "bin": {
     "agent-kit": "./src/cli.ts"
   },
+  "type": "module",
   "scripts": {
     "agents": "bun src/cli.ts",
     "validate": "bun src/cli.ts validate",
-    "lint": "bunx oxlint src tests",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "check": "bun run lint && bun run format:check",
     "gen:counts": "bun src/gen-counts.ts",
     "test": "bun test && python3 -B plugins/knowledge/skills/ce-sessions/scripts/test_opencode_sessions.py",
     "type-check": "tsc --noEmit",
-    "doctor": "npx react-doctor@latest"
+    "doctor": "react-doctor"
   },
   "devDependencies": {
+    "@nkzw/oxlint-config": "2.0.1",
+    "@oxlint/plugins": "1.95.0",
+    "@sitaggart/lint-config": "^2.0.0",
     "@types/bun": "^1.3.5",
+    "oxfmt": "0.80.0",
+    "oxlint": "1.95.0",
+    "oxlint-tsgolint": "7.0.2008",
     "react-doctor": "^0.5.8",
     "typescript": "^5.9.3"
-  }
+  },
+  "packageManager": "bun@1.4.5"
 }

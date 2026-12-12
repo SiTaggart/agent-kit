@@ -1,5 +1,5 @@
-import { lstat, readFile } from "fs/promises";
-import type { Stats } from "fs";
+import { lstat, readFile } from "node:fs/promises";
+import type { Stats } from "node:fs";
 
 export async function pathExists(filePath: string): Promise<boolean> {
   return (await statSafe(filePath)) !== null;
@@ -16,6 +16,7 @@ async function statSafe(filePath: string): Promise<Stats | null> {
     if (isNodeError(error) && error.code === "ENOENT") {
       return null;
     }
+
     throw error;
   }
 }

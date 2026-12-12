@@ -1,12 +1,14 @@
 import { expect, test } from "bun:test";
-import { cp, readdir } from "fs/promises";
-import path from "path";
+import { cp, readdir } from "node:fs/promises";
+import path from "node:path";
 import { HARNESSES, PLUGIN_IDS } from "../src/plugin-bundle";
 import { inspectPluginManifest, namesInstructionFile, validatePluginBundle } from "../src/validate";
 import { makeTempRoot, readText, removeTempRoot, writeText } from "./helpers";
 
 const repoRoot = path.resolve(import.meta.dir, "..");
+
 const claudeAdapter = HARNESSES.claude;
+
 const codexAdapter = HARNESSES.codex;
 
 test("plugin bundle validator accepts this repo", async () => {
@@ -19,26 +21,38 @@ test("plugin bundle validator accepts this repo", async () => {
 test("validator requires every supported plugin and rejects repository-root sources", async () => {
   const root = await makeTempRoot("agent-kit-marketplace-");
   const adapters = [claudeAdapter, codexAdapter, HARNESSES.cursor];
+
   try {
     for (const id of PLUGIN_IDS) {
-      await cp(path.join(repoRoot, "plugins", id), path.join(root, "plugins", id), { recursive: true });
+      await cp(path.join(repoRoot, "plugins", id), path.join(root, "plugins", id), {
+        recursive: true,
+      });
     }
+
     for (const adapter of adapters) {
-      await writeText(path.join(root, adapter.marketplacePath), await readText(path.join(repoRoot, adapter.marketplacePath)));
+      await writeText(
+        path.join(root, adapter.marketplacePath),
+        await readText(path.join(repoRoot, adapter.marketplacePath)),
+      );
     }
+
     expect((await validatePluginBundle(root)).failures).toEqual([]);
 
     const claudeCatalogPath = path.join(root, claudeAdapter.marketplacePath);
     const claudeCatalog = await readText(claudeCatalogPath);
+
     for (const id of ["p3stack", "lox"]) {
       const missingPlugin = JSON.parse(claudeCatalog);
-      missingPlugin.plugins = missingPlugin.plugins.filter((entry: { name: string }) => entry.name !== id);
+      missingPlugin.plugins = missingPlugin.plugins.filter(
+        (entry: { name: string }) => entry.name !== id,
+      );
       await writeText(claudeCatalogPath, JSON.stringify(missingPlugin));
       expect((await validatePluginBundle(root)).failures).toContainEqual({
-        path: claudeAdapter.marketplacePath,
         message: `Marketplace must list ${id} exactly once.`,
+        path: claudeAdapter.marketplacePath,
       });
     }
+
     await writeText(claudeCatalogPath, claudeCatalog);
 
     for (const adapter of adapters) {
@@ -48,8 +62,8 @@ test("validator requires every supported plugin and rejects repository-root sour
       const report = await validatePluginBundle(root);
       expect(report.ok).toBe(false);
       expect(report.failures).toContainEqual({
-        path: adapter.marketplacePath,
         message: expect.stringContaining("source"),
+        path: adapter.marketplacePath,
       });
       await writeText(catalogPath, original);
     }
@@ -66,38 +80,58 @@ test("Grok reuses the Cursor plugin files", () => {
 
 test("core and LOX skills have one owner and relative skill references stay inside that plugin", async () => {
   const owners = new Map<string, string>();
+
   for (const id of ["engineering", "git", "knowledge", "lox"] as const) {
     const skills = await readdir(path.join(repoRoot, "plugins", id, "skills"));
+
     for (const name of skills) {
       expect(owners.has(name)).toBe(false);
       owners.set(name, id);
-      expect(await Bun.file(path.join(repoRoot, "plugins", id, "skills", name, "SKILL.md")).exists()).toBe(true);
+      expect(
+        await Bun.file(path.join(repoRoot, "plugins", id, "skills", name, "SKILL.md")).exists(),
+      ).toBe(true);
     }
   }
+
   expect(owners.has("orca-multi-review")).toBe(false);
   const markdown = new Bun.Glob("plugins/{engineering,git,knowledge,lox}/skills/**/*.md");
+
   for await (const file of markdown.scan(repoRoot)) {
     const body = await readText(path.join(repoRoot, file));
+
     for (const match of body.matchAll(/(?:\.\.\/)+([a-z][a-z0-9-]+)(?:\/|`)/g)) {
       const targetOwner = owners.get(match[1] ?? "");
-      if (targetOwner) expect(file, match[0]).toStartWith(`plugins/${targetOwner}/`);
+
+      if (targetOwner) {
+        expect(file, match[0]).toStartWith(`plugins/${targetOwner}/`);
+      }
     }
   }
 });
 
 test("LOX exposes only the selected skills, requires explicit invocation, and resolves its own workflow", async () => {
   const pluginRoot = path.join(repoRoot, "plugins/lox");
-  const names = ["adversarial-code-reviewing", "auto-review", "drafting-plans", "simplicity-review", "writing-pr-descriptions"];
+
+  const names = [
+    "adversarial-code-reviewing",
+    "auto-review",
+    "drafting-plans",
+    "simplicity-review",
+    "writing-pr-descriptions",
+  ];
+
   expect((await readdir(path.join(pluginRoot, "skills"))).sort()).toEqual(names);
 
   for (const adapter of [HARNESSES.codex, HARNESSES.claude, HARNESSES.antigravity]) {
     const manifest = JSON.parse(await readText(path.join(pluginRoot, adapter.manifestPath)));
     expect(manifest.name).toBe("lox");
+
     if (adapter.kind === "antigravity-plugin") {
       expect(manifest.skills).toBeUndefined();
     } else {
       expect(manifest.skills).toBe("./skills/");
     }
+
     for (const component of ["hooks", "rules", "apps", "mcpServers", "agents"]) {
       expect(manifest[component]).toBeUndefined();
     }
@@ -107,10 +141,17 @@ test("LOX exposes only the selected skills, requires explicit invocation, and re
     const skillPath = path.join(pluginRoot, "skills", name, "SKILL.md");
     const body = await readText(skillPath);
     const frontmatter = Bun.YAML.parse(body.split("---")[1] ?? "");
-    const metadata = Bun.YAML.parse(await readText(path.join(pluginRoot, "skills", name, "agents/openai.yaml")));
-    expect(frontmatter).toMatchObject({ name, "disable-model-invocation": true });
+
+    const metadata = Bun.YAML.parse(
+      await readText(path.join(pluginRoot, "skills", name, "agents/openai.yaml")),
+    );
+
+    expect(frontmatter).toMatchObject({ "disable-model-invocation": true, name });
     expect(metadata).toMatchObject({ policy: { allow_implicit_invocation: false } });
-    expect(body).not.toMatch(/general-code-reviewing|writing-tests|check-docs-updated|handling-codex-reviews|babysitting-prs/);
+    expect(body).not.toMatch(
+      /general-code-reviewing|writing-tests|check-docs-updated|handling-codex-reviews|babysitting-prs/,
+    );
+
     for (const match of body.matchAll(/\]\(([^)]+\.md)\)/g)) {
       const target = path.resolve(path.dirname(skillPath), match[1] ?? "");
       expect(target.startsWith(`${pluginRoot}/`)).toBe(true);
@@ -123,20 +164,24 @@ test("LOX exposes only the selected skills, requires explicit invocation, and re
   expect(autoReview).toContain("../simplicity-review/SKILL.md");
 });
 
-test.each(["engineering", "git", "knowledge"] as const)("%s cannot register command safeguards", (id) => {
-  for (const adapter of [HARNESSES.claude, HARNESSES.codex, HARNESSES.cursor]) {
-    const failures = inspectPluginManifest(
-      { name: id, skills: "./skills/", hooks: `./${adapter.hooksPath}` },
-      adapter,
-      `plugins/${id}/${adapter.manifestPath}`,
-      id,
-    );
-    expect(failures).toContainEqual({
-      path: `plugins/${id}/${adapter.manifestPath}`,
-      message: "Command safeguards belong only in the hooks plugin.",
-    });
-  }
-});
+test.each(["engineering", "git", "knowledge"] as const)(
+  "%s cannot register command safeguards",
+  (id) => {
+    for (const adapter of [HARNESSES.claude, HARNESSES.codex, HARNESSES.cursor]) {
+      const failures = inspectPluginManifest(
+        { hooks: `./${adapter.hooksPath}`, name: id, skills: "./skills/" },
+        adapter,
+        `plugins/${id}/${adapter.manifestPath}`,
+        id,
+      );
+
+      expect(failures).toContainEqual({
+        message: "Command safeguards belong only in the hooks plugin.",
+        path: `plugins/${id}/${adapter.manifestPath}`,
+      });
+    }
+  },
+);
 
 test("retired mattpocock catalog is gone", async () => {
   expect(await Bun.file(path.join(repoRoot, "plugins", "marketplace.json")).exists()).toBe(false);
@@ -157,8 +202,8 @@ test("AGENTS.md is not a plugin component path", () => {
 test("validator fails when a manifest omits skills", () => {
   const failures = inspectPluginManifest(
     {
-      name: "engineering",
       hooks: "./hooks/hooks.json",
+      name: "engineering",
     },
     claudeAdapter,
     "plugins/engineering/.claude-plugin/plugin.json",
@@ -184,8 +229,8 @@ test("validator accepts Claude's automatically loaded hooks", () => {
 test("validator rejects Claude's standard hooks path in the manifest", () => {
   const failures = inspectPluginManifest(
     {
-      name: "hooks",
       hooks: "./hooks/hooks.json",
+      name: "hooks",
     },
     claudeAdapter,
     "plugins/hooks/.claude-plugin/plugin.json",
@@ -228,29 +273,33 @@ test("validator accepts Antigravity native manifests and rejects forbidden compo
   ).toEqual([]);
 
   const badHooks = inspectPluginManifest(
-    { name: "hooks", hooks: "./hooks.json", skills: "./skills/" },
+    { hooks: "./hooks.json", name: "hooks", skills: "./skills/" },
     HARNESSES.antigravity,
     "plugins/hooks/.antigravity-plugin/plugin.json",
     "hooks",
   );
+
   expect(badHooks.some((failure) => failure.message.includes("root hooks.json"))).toBe(true);
-  expect(badHooks.some((failure) => failure.message.includes("must not declare skills"))).toBe(true);
+  expect(badHooks.some((failure) => failure.message.includes("must not declare skills"))).toBe(
+    true,
+  );
 
   const badMcp = inspectPluginManifest(
-    { name: "design-guide", mcpServers: "./mcp_config.json" },
+    { mcpServers: "./mcp_config.json", name: "design-guide" },
     HARNESSES.antigravity,
     "plugins/design-guide/.antigravity-plugin/plugin.json",
     "design-guide",
   );
+
   expect(badMcp.some((failure) => failure.message.includes("root mcp_config.json"))).toBe(true);
 });
 
 test("validator reports AGENTS.md when it is listed as a component", () => {
   const failures = inspectPluginManifest(
     {
+      hooks: "./hooks/hooks.json",
       name: "engineering",
       skills: "./AGENTS.md",
-      hooks: "./hooks/hooks.json",
     },
     claudeAdapter,
     "plugins/engineering/.claude-plugin/plugin.json",

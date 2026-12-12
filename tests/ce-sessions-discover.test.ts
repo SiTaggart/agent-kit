@@ -3,7 +3,17 @@ import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
-const script = path.join(import.meta.dir, "..", "plugins", "knowledge", "skills", "ce-sessions", "scripts", "discover-sessions.sh");
+const script = path.join(
+  import.meta.dir,
+  "..",
+  "plugins",
+  "knowledge",
+  "skills",
+  "ce-sessions",
+  "scripts",
+  "discover-sessions.sh",
+);
+
 const metadataScript = path.join(
   import.meta.dir,
   "..",
@@ -14,6 +24,7 @@ const metadataScript = path.join(
   "scripts",
   "extract-metadata.py",
 );
+
 const skeletonScript = path.join(
   import.meta.dir,
   "..",
@@ -32,6 +43,7 @@ test("discovers Claude sessions globally and in a dot-prefixed repo", async () =
   const agentsSession = path.join(agents, "agents.jsonl");
   const spadeSession = path.join(spade, "spade.jsonl");
   const codexSession = path.join(home, ".codex", "sessions", "shared.jsonl");
+
   const mirroredOrcaSession = path.join(
     home,
     "Library",
@@ -42,8 +54,17 @@ test("discovers Claude sessions globally and in a dot-prefixed repo", async () =
     "sessions",
     "shared.jsonl",
   );
+
   const orcaSession = path.join(path.dirname(mirroredOrcaSession), "orca.jsonl");
-  const cursorTranscripts = path.join(home, ".cursor", "projects", "-Users-test-spade", "agent-transcripts");
+
+  const cursorTranscripts = path.join(
+    home,
+    ".cursor",
+    "projects",
+    "-Users-test-spade",
+    "agent-transcripts",
+  );
+
   const cursorSessionA = path.join(cursorTranscripts, "a", "transcript.jsonl");
   const cursorSessionB = path.join(cursorTranscripts, "b", "transcript.jsonl");
 
@@ -63,14 +84,19 @@ test("discovers Claude sessions globally and in a dot-prefixed repo", async () =
 
   const run = async (scope: string, platform?: string) => {
     const args = ["bash", script, scope, "7"];
-    if (platform) args.push("--platform", platform);
+
+    if (platform) {
+      args.push("--platform", platform);
+    }
 
     const process = Bun.spawn(args, {
       env: { ...Bun.env, HOME: home },
       stdout: "pipe",
     });
+
     const output = await new Response(process.stdout).text();
     expect(await process.exited).toBe(0);
+
     return output.trim().split("\n").sort();
   };
 
@@ -84,42 +110,55 @@ test("extracts Hermes sessions without reasoning or tool output", async () => {
   const directory = await mkdtemp(path.join(os.tmpdir(), "ce-sessions-hermes-"));
   const input = path.join(directory, "session.jsonl");
   const output = path.join(directory, "skeleton.txt");
+
   const session = {
     id: "hermes-test",
     messages: [
       {
-        role: "user",
         content: [
-          { type: "text", text: "Please inspect the skill behavior in this repository." },
-          { type: "image_url", image_url: { url: "SECRET_IMAGE" } },
+          { text: "Please inspect the skill behavior in this repository.", type: "text" },
+          { image_url: { url: "SECRET_IMAGE" }, type: "image_url" },
         ],
-        timestamp: 1783962346.49,
+        role: "user",
+        timestamp: 1_783_962_346.49,
       },
       {
-        role: "assistant",
-        content: [{ type: "text", text: "I will inspect the relevant source before deciding." }],
+        content: [{ text: "I will inspect the relevant source before deciding.", type: "text" }],
         reasoning: "SECRET_REASONING",
-        timestamp: 1783962346.49,
+        role: "assistant",
+        timestamp: 1_783_962_346.49,
         tool_calls: [
           {
             function: {
-              name: "exec_command",
               arguments: JSON.stringify({ cmd: "git status", secret: "SECRET_ARGUMENT" }),
+              name: "exec_command",
             },
           },
-          { name: "terminal", arguments: JSON.stringify({ command: "pwd" }) },
+          { arguments: JSON.stringify({ command: "pwd" }), name: "terminal" },
         ],
       },
-      { role: "tool", tool_name: "exec_command", content: "SECRET_TOOL_OUTPUT", timestamp: 1783962346.49 },
-      { role: "tool", tool_name: "terminal", content: "Error: SECRET_FAILURE", timestamp: 1783962346.49 },
+      {
+        content: "SECRET_TOOL_OUTPUT",
+        role: "tool",
+        timestamp: 1_783_962_346.49,
+        tool_name: "exec_command",
+      },
+      {
+        content: "Error: SECRET_FAILURE",
+        role: "tool",
+        timestamp: 1_783_962_346.49,
+        tool_name: "terminal",
+      },
     ],
   };
+
   await writeFile(input, `${JSON.stringify(session)}\n`);
 
   const process = Bun.spawn(["python3", skeletonScript, "--output", output], {
     stdin: Bun.file(input),
     stdout: "pipe",
   });
+
   await new Response(process.stdout).text();
   expect(await process.exited).toBe(0);
 
@@ -144,11 +183,11 @@ test("Claude metadata carries exact event-level cwd", async () => {
   await writeFile(
     input,
     `${JSON.stringify({ type: "queue-operation" })}\n${JSON.stringify({
-      type: "user",
-      gitBranch: "feat/x",
       cwd,
+      gitBranch: "feat/x",
       sessionId: "abc-123",
       timestamp: "2026-08-10T12:00:00.000Z",
+      type: "user",
     })}\n`,
   );
 
