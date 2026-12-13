@@ -26,7 +26,7 @@
   },
   "hardest tasks": {
     "providerInstanceId": "codex",
-    "model": "gpt-6.2-astra",
+    "model": "gpt-6.3-astra",
     "options": { "reasoningEffort": "high" }
   },
   "how explorer": {
@@ -106,7 +106,7 @@
     },
     {
       "providerInstanceId": "codex",
-      "model": "gpt-6.2-astra",
+      "model": "gpt-6.3-astra",
       "options": { "reasoningEffort": "high" }
     },
     {
@@ -123,7 +123,7 @@
     },
     {
       "providerInstanceId": "codex",
-      "model": "gpt-6.2-astra",
+      "model": "gpt-6.3-astra",
       "options": { "reasoningEffort": "high" }
     },
     {
