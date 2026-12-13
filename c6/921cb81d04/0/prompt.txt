@@ -1,1 +1,1 @@
-Can you update then version of gtp astra to the newest 6.3 version please in the poteto mode model wiring?
+Can you commit, push and open a PR please?
