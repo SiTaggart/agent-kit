@@ -2,32 +2,37 @@
   "feature, refactoring": {
     "providerInstanceId": "claudeAgent",
     "model": "claude-opus-5-5",
-    "options": { "effort": "high" }
+    "options": { "effort": "xhigh" }
   },
   "bug-fix": {
-    "providerInstanceId": "codex",
-    "model": "gpt-6.2-sol",
-    "options": { "reasoningEffort": "high" }
+    "providerInstanceId": "claudeAgent",
+    "model": "claude-opus-5-5",
+    "options": { "effort": "xhigh" }
   },
   "perf-issue": {
-    "providerInstanceId": "codex",
-    "model": "gpt-6.2-sol",
-    "options": { "reasoningEffort": "xhigh" }
+    "providerInstanceId": "antigravity",
+    "model": "gemini-4-neon",
+    "options": { "thought_level": "xhigh" }
   },
   "hillclimb": {
     "providerInstanceId": "codex",
-    "model": "gpt-6.2-sol",
+    "model": "gpt-6.3-astra",
     "options": { "reasoningEffort": "xhigh" }
   },
-  "judgment and prose": {
+  "judgment": {
     "providerInstanceId": "claudeAgent",
-    "model": "claude-fable-5-2",
-    "options": { "effort": "high" }
+    "model": "claude-opus-5-5",
+    "options": { "effort": "xhigh" }
+  },
+  "prose": {
+    "providerInstanceId": "antigravity",
+    "model": "gemini-4-neon",
+    "options": { "thought_level": "high" }
   },
   "hardest tasks": {
     "providerInstanceId": "codex",
     "model": "gpt-6.3-astra",
-    "options": { "reasoningEffort": "high" }
+    "options": { "reasoningEffort": "xhigh" }
   },
   "how explorer": {
     "providerInstanceId": "antigravity",
@@ -51,51 +56,51 @@
   },
   "reflect tooling": {
     "providerInstanceId": "codex",
-    "model": "gpt-6.2-sol",
+    "model": "gpt-6.3-astra",
     "options": { "reasoningEffort": "high" }
   },
   "reflect judgment, divergent, synthesizer": {
     "providerInstanceId": "codex",
-    "model": "gpt-6.2-sol",
+    "model": "gpt-6.3-astra",
     "options": { "reasoningEffort": "high" }
   },
   "swarm workers": {
-    "providerInstanceId": "antigravity",
-    "model": "gemini-4-neon",
-    "options": { "thought_level": "high" }
+    "providerInstanceId": "claudeAgent",
+    "model": "claude-opus-5-5",
+    "options": { "effort": "high" }
   },
   "arena runners": [
     {
       "providerInstanceId": "claudeAgent",
-      "model": "claude-opus-5-5",
+      "model": "claude-fable-5-2",
       "options": { "effort": "high" }
     },
     {
       "providerInstanceId": "codex",
-      "model": "gpt-6.2-sol",
+      "model": "gpt-6.3-astra",
       "options": { "reasoningEffort": "high" }
     },
     {
       "providerInstanceId": "antigravity",
       "model": "gemini-4-neon",
-      "options": { "thought_level": "high" }
+      "options": { "thought_level": "xhigh" }
     }
   ],
   "arena cross-judge pool": [
+    {
+      "providerInstanceId": "codex",
+      "model": "gpt-6.3-astra",
+      "options": { "reasoningEffort": "high" }
+    },
     {
       "providerInstanceId": "claudeAgent",
       "model": "claude-opus-5-5",
       "options": { "effort": "high" }
     },
     {
-      "providerInstanceId": "codex",
-      "model": "gpt-6.2-sol",
-      "options": { "reasoningEffort": "high" }
-    },
-    {
       "providerInstanceId": "antigravity",
       "model": "gemini-4-neon",
-      "options": { "thought_level": "high" }
+      "options": { "thought_level": "xhigh" }
     }
   ],
   "architect runners": [
@@ -112,7 +117,7 @@
     {
       "providerInstanceId": "antigravity",
       "model": "gemini-4-neon",
-      "options": { "thought_level": "high" }
+      "options": { "thought_level": "xhigh" }
     }
   ],
   "interrogate reviewers": [
@@ -129,7 +134,7 @@
     {
       "providerInstanceId": "antigravity",
       "model": "gemini-4-neon",
-      "options": { "thought_level": "high" }
+      "options": { "thought_level": "xhigh" }
     }
   ]
 }

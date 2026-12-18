@@ -141,6 +141,9 @@ Ask the user with the host's question tool. Plain chat is the fallback.
 Read [models.json](models.json). Then read the optional user overrides in
 `~/.agents/p3stack-models.json`. A choice the user makes in the session has the
 highest priority. An override replaces the whole bundled value for its role.
+When reading overrides, expand the old `judgment and prose` key into `judgment`
+and `prose`. Keep any explicit value for either role. Save only the separate
+keys when `setup-pstack` writes the file.
 
 1. **Shape.** A choice is a `delegate_task` target:
    `{"providerInstanceId": ..., "model": ..., "options": {...}}`. A panel is a
@@ -150,10 +153,11 @@ highest priority. An override replaces the whole bundled value for its role.
    `orchestrator_capabilities`, with effort `high` and the rule 5 budget. Do not omit
    `target`, because an omitted target also copies the coordinator's options.
    The override file can also have a top-level `budget` string.
-2. **Roles.** Use the exact 17 role keys in `models.json`. Unnamed code and
+2. **Roles.** Use the exact role keys in `models.json`. Unnamed code and
    helpers use `feature, refactoring`. Difficult changes use `hardest tasks`.
-   Prose, judgment, and Comment Sicko use `judgment and prose`. History and
-   source miners use `how explorer`. An unknown role key is an error.
+   Use the specific workflow role first, such as `reflect judgment, divergent, synthesizer`
+   for Reflect. Otherwise use `judgment` for decisions and `prose` for writing, including Comment Sicko.
+   History and source miners use `how explorer`. An unknown role key is an error.
 3. **Validate.** Call `orchestrator_capabilities` once per workflow. A choice is
    valid when its provider has `canRunChildTask: true`, the provider lists the
    model, and the model lists each option ID and value. Option IDs differ by
@@ -177,7 +181,7 @@ highest priority. An override replaces the whole bundled value for its role.
 6. **Grok.** Every Grok seat uses `grok-4.7-build-fast`, which is Grok's fast
    model. Treat another Grok model in an override as unavailable.
 7. **Panels.** Run one delegate for each entry. The list length sets the count.
-   For a cross-judge, select one entry from `arena cross-judge pool` whose
+   For a cross-judge, select the first entry from `arena cross-judge pool` whose
    provider is different from the coordinator's provider. If no entry is
    different, run the judge as a separate pass on the first entry, and report
    that it has no provider independence. Report the models that ran, each

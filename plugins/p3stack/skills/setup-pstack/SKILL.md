@@ -19,7 +19,7 @@ Call `orchestrator_capabilities`. It is the only source of truth. Keep each prov
 
 ### 2. Load current state
 
-Start from the bundled defaults. If the override file exists, read it and apply its role values and its `budget`. Report invalid JSON, and do not overwrite the file. Drop each key that is not `budget` and not a bundled role, such as the retired `how critics`. Tell the user which keys you dropped.
+Start from the bundled defaults. If the override file exists, read it and apply its role values and its `budget`. Report invalid JSON, and do not overwrite the file. Expand the old combined role as described in RUNTIME.md before checking keys. Drop each key that is not `budget` and not a bundled role, such as the retired `how critics`. Tell the user which keys you dropped.
 
 ### 3. Budget, map, and confirm
 
