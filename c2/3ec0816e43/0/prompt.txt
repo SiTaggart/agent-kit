@@ -1,9 +1,1 @@
-In my P3 stack plugin, the potato mode skill, I want to scrub all references of the model GPT-6.2 Sol because it is objectively bad as a model and implementer. Astra 6.3 is a much better model, and as an implementer, I think Opus 5.5 is an adequate replacement for 6.2 Sol. Can we look at the model delegations for different roles and basically figure out adequate replacements for 6.2 Sol because it's terrible?
-
----
-
-Mm-hmm. Cross-reference, can we look at the actual official P stack model assignments and see what she's doing? I wonder if she's making better use of other things like neon. But yeah, just double-check that before we merge this.
-
----
-
-Okay, that's interesting. That's also good to know. I think we can make use of Astra a little bit better than her, and potentially Neon. I heard really good things about performance work with Neon on extra high. I think maybe a hill climb using Astra 6.3 might be good. I actually think Opus extra high for judgment, and probably Astra for prose? I think it's a better writer. Actually, no, I'm going to scrap that. I think Neon is a better prose writer. Smallman verification: I think Opus High is probably a good one. Arena: I think we should use Fable, Astra, and Neon just to get the full sweep of the models. Same with Interrogate: Fable, Astra, and Neon is a good combo. Cross Judgment: I was thinking Astra, yeah, that's a good combo. I think using her extra high delegation is probably good for Opus too. I think print out the table after those edits are made before we make the changes.
+Yeah, I think that looks good. Let's make those changes and get a PR up.
