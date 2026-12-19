@@ -1,0 +1,13 @@
+Given this new document about best practices, and the suggested prompts from them, I'd like to run this on my own agents.md file and skills in each plugin that I author. Exclude lox and p3stack in this audit.
+
+This is to help my plugins and skills and agent output dramatically improve with these new more powerful models. I'm sure I'm committing many crimes against these best practices
+
+https://claude.dev/blog/rethinking-claude-code-best-practices/
+
+---
+
+fix everything
+
+---
+
+i don't think we need the prmopt audit files we shoulnd't be commiting them anyway. I doubt @tests/test_skill_workflows.py is neeeded either.
