@@ -71,30 +71,45 @@ if echo "$command" | grep -qE "\\b(chmod|chown)${recursive_flag}"'|(^|[;&|][[:sp
   exit 2
 fi
 
-if echo "$command" | grep -qE '\bgit[[:space:]]+worktree[[:space:]]+remove[[:space:]]+([^;|&]*[[:space:]])?(--force|-f)([[:space:];|&]|$)'; then
-  echo "Blocked: Forced worktree removal can discard local changes." >&2
-  exit 2
-fi
-
-if echo "$command" | grep -qE '\bgit[[:space:]]+push([[:space:];|&]|$)'; then
+if echo "$command" | grep -qE '\bgit[[:space:]].*\b(push|worktree)\b'; then
   if ! printf '%s' "$command" | python3 -c '
 import re
 import shlex
 import sys
 
+def block(reason):
+    print("Blocked:", reason, file=sys.stderr)
+    sys.exit(2)
+
+# Only these global options consume the next word. Attached values and
+# flags such as --no-pager occupy a single word.
+takes_value = {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--super-prefix", "--config-env"}
 for segment in re.split(r"[;|&\n]", sys.stdin.read()):
-    match = re.search(r"\bgit\s+push\b(.*)", segment)
-    if not match:
-        continue
-    args = shlex.split(match[1])
-    if "--dry-run" in args or "-n" in args:
-        continue
-    for arg in args:
-        target = arg.split(":")[-1].lstrip("+")
-        if target in ("main", "master", "refs/heads/main", "refs/heads/master"):
-            sys.exit(2)
+    for match in re.finditer(r"(?<![\w.])git\s+(?=-|push\b|worktree\b)", segment):
+        try:
+            words = iter(shlex.split(segment[match.end():]))
+        except ValueError:
+            block("Could not parse Git arguments.")
+        for operation in words:
+            if not operation.startswith("-"):
+                break
+            if operation in takes_value:
+                next(words, None)
+        else:
+            continue
+
+        args = list(words)
+        if operation == "worktree" and args[:1] == ["remove"] and ("--force" in args or "-f" in args):
+            block("Forced worktree removal can discard local changes.")
+        if operation != "push" or "--dry-run" in args or "-n" in args:
+            continue
+        if "--force" in args:
+            block("Destructive git command is disabled for coding agents.")
+        for arg in args:
+            target = arg.split(":")[-1].lstrip("+")
+            if target in ("main", "master", "refs/heads/main", "refs/heads/master"):
+                block("Cannot push directly to main or master.")
 '; then
-    echo "Blocked: Cannot push directly to main or master." >&2
     exit 2
   fi
 fi
