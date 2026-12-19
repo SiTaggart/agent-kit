@@ -13,10 +13,11 @@
 #   working_directory - Directory to run the command in (default: .)
 #   KEY=VALUE        - Optional environment variables to set before running
 #
+# Set MEASURE_LOG to an absolute JSONL path to retain each measurement.
 # Output:
 #   stdout: Raw JSON output from the measurement command
 #   stderr: Passed through from the measurement command
-#   exit code: Same as the measurement command (124 for timeout)
+#   exit code: Command status (124 for timeout), or nonzero if recording fails
 
 set -euo pipefail
 
@@ -84,7 +85,27 @@ PY
   exit 1
 }
 
-# Run the measurement command with timeout
-# timeout returns 124 if the command times out
-# We pass stdout and stderr through directly
-run_with_timeout
+if [[ -z "${MEASURE_LOG:-}" ]]; then
+  run_with_timeout
+  exit
+fi
+
+status=0
+result=$(run_with_timeout) || status=$?
+printf '%s' "$result" | python3 -c '
+import json
+import sys
+
+status = int(sys.argv[2])
+record = {"exit": status}
+if status == 0:
+    try:
+        record["metrics"] = json.load(sys.stdin)
+    except ValueError:
+        record["error"] = "invalid measurement JSON"
+        status = 1
+with open(sys.argv[1], "a", encoding="utf-8") as log:
+    log.write(json.dumps(record, allow_nan=False) + "\n")
+sys.exit(status)
+' "$MEASURE_LOG" "$status"
+printf '%s\n' "$result"

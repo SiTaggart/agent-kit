@@ -62,7 +62,7 @@ This is the core loop. The user browses the feature and tells you what to improv
 
 - When the user describes something to fix → make the change, the dev server hot-reloads
 - When the user asks to check something → use available browser tooling to screenshot or inspect the page
-- When the user says they're done → commit the fixes and stop
+- When the user is done, summarize and stop. Commit only if requested.
 
 When the design "isn't coming together" after a couple of passes, or the user
 asks for iterative visual refinement or N polish iterations, dispatch a

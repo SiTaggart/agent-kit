@@ -30,9 +30,9 @@ as shown in the [Antigravity install guide](../../README.md#antigravity).
 
 ## Safeguards
 
-The shared policy script blocks direct commits on `main` and `master`, and
-recognizes destructive shell commands. It fails closed when hook input cannot
-be parsed. These are command checks, not a sandbox or a complete shell parser.
+The shared policy script blocks direct commits and common push forms targeting
+`main` and `master`, forced worktree removal and other destructive commands.
+It rejects malformed nonempty input. Remote branch rules remain necessary. These are command checks, not a sandbox or a complete shell parser.
 
 - Claude automatically loads `hooks/hooks.json` for `PreToolUse` on `Bash|Shell`.
 - Codex's manifest names that same hook configuration.

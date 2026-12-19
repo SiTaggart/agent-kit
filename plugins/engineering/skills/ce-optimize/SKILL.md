@@ -8,9 +8,16 @@ argument-hint: "[path to optimization spec YAML, or describe the optimization go
 
 Run metric-driven iterative optimization. Define a goal, build measurement scaffolding, then run parallel experiments that converge toward the best solution.
 
+## Authority
+
+Before starting an iterative run, agree on the allowed changes, trial budget,
+local commits and worktree lifecycle. Reuse explicit decisions. Without
+authority for branch changes, return a proposed experiment. Retain local
+work unless cleanup of those specific trial worktrees is authorized.
+
 ## Interaction Method
 
-Use the platform's blocking question tool (see `../ce-conventions/SKILL.md`). Never silently skip the question.
+Ask only for decisions that change the experiment, budget or acceptable risk.
 
 ## Input
 
@@ -49,33 +56,17 @@ For a friendly overview of what this skill is for, when to use hard metrics vs L
 
 ## Persistence Discipline
 
-**CRITICAL: The experiment log on disk is the single source of truth. The conversation context is NOT durable storage. Results that exist only in the conversation WILL be lost.**
+Keep resumable state in a private run directory. Set `RUN_DIR` to the
+absolute path of `.ai/ce-optimize/<spec-name>` only if `git check-ignore`
+confirms its log files are ignored. Otherwise use a private directory
+outside the checkout. Record the location for resume. Checkpoint the
+spec, outcome and strategy before relying on them in a later session.
 
-The files under `.context/compound-engineering/ce-optimize/<spec-name>/` are local scratch state. They are ignored by git, so they survive local resumes on the same machine but are not preserved by commits, branches, or pushes unless the user exports them separately.
-
-This skill runs for hours. Context windows compact, sessions crash, and agents restart. Every piece of state that matters MUST live on disk, not in the agent's memory.
-
-**If you produce a results table in the conversation without writing those results to disk first, you have a bug.** The conversation is for the user's benefit. The experiment log file is for durability.
-
-### Core Rules
-
-1. **Write each experiment result to disk IMMEDIATELY after measurement** — not after the batch, not after evaluation, IMMEDIATELY. Append the experiment entry to the experiment log file the moment its metrics are known, before evaluating the next experiment. This is the #1 crash-safety rule.
-
-2. **VERIFY every critical write** — after writing the experiment log, read the file back and confirm the entry is present. This catches silent write failures. Do not proceed to the next experiment until verification passes.
-
-3. **Re-read from disk at every phase boundary and before every decision** — never trust in-memory state across phase transitions, batch boundaries, or after any operation that might have taken significant time. Re-read the experiment log and strategy digest from disk.
-
-4. **The experiment log is append-only during Phase 3** — never rewrite the full file. Append new experiment entries. Update the `best` section in place only when a new best is found. This prevents data loss if a write is interrupted.
-
-5. **Per-experiment result markers for crash recovery** — each experiment writes a `result.yaml` marker in its worktree immediately after measurement. On resume, scan for these markers to recover experiments that were measured but not yet logged.
-
-6. **Strategy digest is written after every batch, before generating new hypotheses** — the agent reads the digest (not its memory) when deciding what to try next.
-
-7. **Never present results to the user without writing them to disk first** — the pattern is: measure -> write to disk -> verify -> THEN show the user. Not the reverse.
-
-### Mandatory Disk Checkpoints
-
-These are non-negotiable write-then-verify steps. At each checkpoint, the agent MUST write the specified file and then read it back to confirm the write succeeded.
+Resolve `SKILL_DIR` to this installed skill directory. Set `MEASURE_LOG` to a fresh absolute path inside `RUN_DIR` for each
+experiment, including the baseline. Reuse that path for its repeats.
+The runner validates and appends each successful JSON measurement before
+returning it. Failed commands record the exit status. Use these raw trials
+to rebuild missing summaries after interruption.
 
 | Checkpoint | File Written | Phase |
 |---|---|---|
@@ -86,26 +77,20 @@ These are non-negotiable write-then-verify steps. At each checkpoint, the agent 
 | CP-4: Batch summary | `experiment-log.yaml` (outcomes + best) + `strategy-digest.md` | Phase 3.5, after batch evaluation |
 | CP-5: Final summary | `experiment-log.yaml` (final state) | Phase 4, at wrap-up |
 
-**Format of a verification step:**
-1. Write the file using the native file-write tool
-2. Read the file back using the native file-read tool
-3. Confirm the expected content is present
-4. If verification fails, retry the write; if it keeps failing, alert the user.
-
-### File Locations (all under `.context/compound-engineering/ce-optimize/<spec-name>/`)
+### Files under `RUN_DIR`
 
 | File | Purpose | Written When |
 |------|---------|-------------|
 | `spec.yaml` | Optimization spec (immutable during run) | Phase 0 (CP-0) |
 | `experiment-log.yaml` | Full history of all experiments | Initialized at CP-1, appended at CP-3, updated at CP-4 |
 | `strategy-digest.md` | Compressed learnings for hypothesis generation | Written at CP-4 after each batch |
-| `<worktree>/result.yaml` | Per-experiment crash-recovery marker | Immediately after measurement, before CP-3 |
+| `<experiment>.jsonl` | Raw measurement records | Each trial |
 
 ### On Resume
 
 When Phase 0.4 detects an existing run:
 1. Read the experiment log from disk — this is the ground truth
-2. Scan worktree directories for `result.yaml` markers not yet in the log
+2. Compare the raw trial files with the experiment log.
 3. Recover any measured-but-unlogged experiments
 4. Continue from where the log left off
 
@@ -139,12 +124,11 @@ Check whether the input is:
 4. **Design the rubric** (for `type: judge`). A good rubric has a concrete description for each score level, includes supplementary diagnostic fields (e.g., `distinct_topics`, `outlier_count`), is specific enough that two judges would score alike, and does NOT assume bigger/more is better. See the worked rubric in `references/example-judge-spec.yaml`.
 
 5. Guide the user through the remaining spec fields: which degenerate cases to reject (gates — e.g., `solo_pct <= 0.95` catches all-singletons), the measurement command, mutable vs immutable files, and any constraints or dependencies. For a first run, apply the Quick Start settings above.
-6. Write the spec to `.context/compound-engineering/ce-optimize/<spec-name>/spec.yaml`
-7. Present the spec to the user for approval before proceeding
+6. Confirm any unresolved measurements, budget or allowed changes before proceeding.
 
 ### 0.3 Search Prior Learnings
 
-Dispatch a sub-agent that loads the `learnings-researcher` skill (or reads its SKILL.md by absolute path where sub-agents cannot load skills; see `../ce-conventions/SKILL.md` §Sub-agent dispatch) to search for prior optimization work on similar topics. If relevant learnings exist, incorporate them into the approach.
+Use the installed `learnings-researcher` when previous trials could inform the approach.
 
 ### 0.4 Run Identity Detection
 
@@ -154,11 +138,11 @@ Check if `optimize/<spec-name>` branch already exists:
 git rev-parse --verify "optimize/<spec-name>" 2>/dev/null
 ```
 
-**If branch exists**, check for an existing experiment log at `.context/compound-engineering/ce-optimize/<spec-name>/experiment-log.yaml`.
+**If the branch exists**, check for an existing experiment log at `$RUN_DIR/experiment-log.yaml`.
 
 Present the user with a choice via the platform question tool:
 - **Resume**: follow the On Resume steps in Persistence Discipline, continuing from the last iteration number in the log.
-- **Fresh start**: archive the old branch to `optimize-archive/<spec-name>/archived-<timestamp>`, clear the experiment log, start from scratch
+- **Fresh start**: archive the old branch to `optimize-archive/<spec-name>/archived-<timestamp>`, preserve the old log and use a new run directory
 
 ### 0.5 Create Optimization Branch and Scratch Space
 
@@ -166,16 +150,13 @@ Present the user with a choice via the platform question tool:
 git checkout -b "optimize/<spec-name>"  # or switch to existing if resuming
 ```
 
-Create scratch directory:
-```bash
-mkdir -p .context/compound-engineering/ce-optimize/<spec-name>/
-```
+Create the private run directory. Save the approved spec to `$RUN_DIR/spec.yaml` for a new run. On resume use the existing spec.
 
 ---
 
 ## Phase 1: Measurement Scaffolding
 
-**This phase is a HARD GATE. The user must approve baseline and parallel readiness before Phase 2.**
+Confirm the baseline and parallel execution plan with the user before Phase 2.
 
 ### 1.1 Clean-Tree Gate
 
@@ -195,7 +176,7 @@ Filter the output against the scope paths. If any in-scope files have uncommitte
 **If user provides a measurement harness** (the `measurement.command` already exists):
 1. Run it once via the measurement script:
    ```bash
-   bash scripts/measure.sh "<measurement.command>" <timeout_seconds> "<measurement.working_directory or .>"
+   MEASURE_LOG="$RUN_DIR/baseline.jsonl" bash "$SKILL_DIR/scripts/measure.sh" "<measurement.command>" <timeout_seconds> "<measurement.working_directory or .>"
    ```
 2. Validate the JSON output:
    - Contains keys for all degenerate gate metric names
@@ -228,23 +209,23 @@ the judge evaluation on baseline output to establish the starting judge score.
 
 Run the parallelism probe script:
 ```bash
-bash scripts/parallel-probe.sh "<project_directory>" "<measurement.command>" "<measurement.working_directory>" <shared_files...>
+bash "$SKILL_DIR/scripts/parallel-probe.sh" "<project_directory>" "<measurement.command>" "<measurement.working_directory>" <shared_files...>
 ```
 
 Read the JSON output. Present any blockers to the user with suggested mitigations. Treat the probe as intentionally narrow: it should inspect the measurement command, the measurement working directory, and explicitly declared shared files, not the entire repository.
 
 ### 1.5 Worktree Budget Check
 
-Count existing worktrees with `bash scripts/experiment-worktree.sh count`. If
+Count existing worktrees with `bash "$SKILL_DIR/scripts/experiment-worktree.sh" count`. If
 the count plus `execution.max_concurrent` looks excessive for this machine,
 warn the user and suggest cleaning up worktrees or reducing `max_concurrent` --
 do not block; the user may proceed at their own risk.
 
 ### 1.6 Write Baseline to Disk (CP-1)
 
-**MANDATORY CHECKPOINT.** Before presenting results to the user, write the initial experiment log with baseline metrics to disk:
+Save the baseline before presenting results.
 
-1. Create the experiment log file at `.context/compound-engineering/ce-optimize/<spec-name>/experiment-log.yaml`
+1. Create the experiment log file at `$RUN_DIR/experiment-log.yaml`
 2. Include all required top-level sections from `references/experiment-log-schema.yaml`: `spec`, `run_id`, `started_at`, `baseline`, `experiments`, and `best`
 3. Seed `experiments` as an empty array and seed `best` from the baseline snapshot (use `iteration: 0`, baseline metrics, and baseline judge scores if present) so later phases have a valid current-best state to compare against
 4. Optionally seed `hypothesis_backlog: []` here as well so the log shape is stable before Phase 2 populates it
@@ -308,7 +289,7 @@ Hypotheses with unapproved dependencies remain in the backlog but are skipped du
 
 ### 2.4 Record Hypothesis Backlog (CP-2)
 
-**MANDATORY CHECKPOINT.** Write the initial backlog to the experiment log's
+Save the initial backlog in the experiment log under
 `hypothesis_backlog` section (shape in `references/experiment-log-schema.yaml`)
 and verify.
 
@@ -335,7 +316,7 @@ For each hypothesis in the batch, dispatch according to `execution.mode`. In `se
 **Worktree backend:**
 1. Create experiment worktree:
    ```bash
-   WORKTREE_PATH=$(bash scripts/experiment-worktree.sh create "<spec_name>" <exp_index> "optimize/<spec_name>" <shared_files...>)  # creates optimize-exp/<spec_name>/exp-<NNN>
+   WORKTREE_PATH=$(bash "$SKILL_DIR/scripts/experiment-worktree.sh" create "<spec_name>" <exp_index> "optimize/<spec_name>" <shared_files...>)  # creates optimize-exp/<spec_name>/exp-<NNN>
    ```
 2. Apply port parameterization if configured (set env vars for the measurement script)
 3. Fill the experiment prompt template (`references/experiment-prompt-template.md`) with:
@@ -369,12 +350,12 @@ For each completed experiment, **immediately**:
 
 1. **Run measurement** in the experiment's worktree:
    ```bash
-   bash scripts/measure.sh "<measurement.command>" <timeout_seconds> "<worktree_path>/<measurement.working_directory or .>" <env_vars...>
+   MEASURE_LOG="$RUN_DIR/<experiment>.jsonl" bash "$SKILL_DIR/scripts/measure.sh" "<measurement.command>" <timeout_seconds> "<worktree_path>/<measurement.working_directory or .>" <env_vars...>
    ```
    - If stability mode is `repeat`, run the measurement harness `repeat_count` times in that working directory and aggregate the results exactly as in Phase 1 before evaluating gates or ranking the experiment.
    - Use the aggregated metrics as the experiment's score; if variance exceeds `noise_threshold`, record that in learnings so the operator knows the result is noisy.
 
-2. **Write crash-recovery marker** — immediately after measurement, write `result.yaml` in the experiment worktree containing the raw metrics. This ensures the measurement is recoverable even if the agent crashes before updating the main log.
+2. Check the raw trial records for this experiment before updating the summary.
 
 3. **Read raw JSON output** from the measurement script
 
@@ -411,34 +392,34 @@ After all experiments in the batch have been measured:
 3. **If best improves on current best: KEEP**
    - Commit the experiment branch first so the winning diff exists as a real commit before any merge or cherry-pick
    - Include only mutable-scope changes in that commit; if no eligible diff remains, treat the experiment as non-improving and revert it
-   - Merge the committed experiment branch into the optimization branch
+   - Apply the winning commit to the optimization branch with a cherry-pick when authorized
    - Use the message `optimize(<spec-name>): <hypothesis description>` for the experiment commit
-   - After the merge succeeds, clean up the winner's experiment worktree and branch; the integrated commit on the optimization branch is the durable artifact
+   - Preserve the winning commit and record its identifier
    - This is now the new baseline for subsequent batches
 
 4. **Check file-disjoint runners-up** (up to `max_runner_up_merges_per_batch`):
    - For each runner-up that also improved, check file-level disjointness with the kept experiment
    - **File-level disjointness**: two experiments are disjoint if they modified completely different files. Same file = overlapping, even if different lines.
    - If disjoint: cherry-pick the runner-up onto the new baseline, re-run full measurement
-   - If combined measurement is strictly better: keep the cherry-pick (outcome: `runner_up_kept`), then clean up that runner-up's experiment worktree and branch
-   - Otherwise: revert the cherry-pick, log as "promising alone but neutral/harmful in combination" (outcome: `runner_up_reverted`), then clean up the runner-up's experiment worktree and branch
+   - If combined measurement is strictly better: keep the cherry-pick (outcome: `runner_up_kept`), then record the result
+   - Otherwise: revert the cherry-pick, log as "promising alone but neutral/harmful in combination" (outcome: `runner_up_reverted`), then record the result
    - Stop after first failed combination
 
 5. **Handle deferred deps**: experiments that need unapproved dependencies get outcome `deferred_needs_approval`
 
-6. **Revert all others**: cleanup worktrees, log as `reverted`
+6. **Record remaining trials** as `reverted`. Keep them out of the baseline.
 
 ### 3.5 Update State (CP-4)
 
-**MANDATORY CHECKPOINT.** By this point, individual experiment results are already on disk (written in step 3.3). This step updates aggregate state and verifies.
+Update the experiment outcomes and best result in the log.
 
-1. **Re-read the experiment log from disk** (Core Rule 3).
+1. Read the experiment log from disk.
 
 2. **Finalize outcomes** — update experiment entries from step 3.4 evaluation (mark `kept`, `reverted`, `runner_up_kept`, etc.) and write them.
 
 3. **Update the `best` section** in the experiment log if a new best was found.
 
-4. **Write strategy digest** to `.context/compound-engineering/ce-optimize/<spec-name>/strategy-digest.md`:
+4. **Write strategy digest** to `$RUN_DIR/strategy-digest.md`:
    - Categories tried so far (with success/failure counts)
    - Key learnings from this batch and overall
    - Exploration frontier: what categories and approaches remain untried
@@ -469,7 +450,7 @@ If no stopping criterion is met, proceed to the next batch (step 3.1).
 
 **Error handling**: If an experiment's measurement command crashes, times out, or produces malformed output:
 - Log as outcome `error` or `timeout` with the error message
-- Revert the experiment (cleanup worktree)
+- Exclude the failed trial from the baseline
 - The loop continues with remaining experiments in the batch
 
 **Progress reporting**: After each batch, report:
@@ -518,27 +499,8 @@ Key improvements:
   ...
 ```
 
-### 4.3 Preserve and Offer Next Steps
+### 4.3 Preserve results
 
-The optimization branch (`optimize/<spec-name>`) is preserved with all commits from kept experiments.
-The experiment log and strategy digest remain in local `.context/...` scratch space for resume and audit on this machine only; they do not travel with the branch because `.context/` is gitignored.
-
-Present post-completion options via the platform question tool:
-
-1. **Run `/ce-review`** on the cumulative diff (baseline to final), loaded on the optimization branch; route any apply work through the review's own next-step flow, leaving the diff on the optimization branch for the Create PR option.
-2. **Run `/ce-compound`** to document the winning strategy as an institutional learning.
-3. **Create PR** from the optimization branch to the default branch.
-4. **Continue** with more experiments: re-enter Phase 3 with the current state. State re-read first.
-5. **Done** -- leave the optimization branch for manual review.
-
-### 4.4 Cleanup
-
-Clean up scratch space:
-```bash
-# Keep the experiment log for local resume/audit on this machine
-# Remove temporary batch artifacts
-rm -f .context/compound-engineering/ce-optimize/<spec-name>/strategy-digest.md
-```
-
-Do NOT delete the experiment log if the user may resume locally or wants a local audit trail. If they need a durable shared artifact, summarize or export the results into a tracked path before cleanup.
-Do NOT delete experiment worktrees that are still being referenced.
+Report the optimization branch, run directory, winning evidence and any
+remaining uncertainty. Preserve the log and digest for resume. Leave
+publication and removal of worktrees to explicitly authorized steps.

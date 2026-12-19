@@ -61,8 +61,8 @@ keep the check shallow, one directory level into workspace paths.
 ## Return contract
 
 Return a markdown summary with one section per requested scope (headings as
-named in the table above), each carrying the key findings with repo-relative
-file paths as evidence — never absolute paths. On full runs, end with
+named in the table above), each carrying the key findings with source locations. Use relative
+paths in portable artifacts and host-compatible links in chat. On full runs, end with
 Recommendations: how to align with the project's conventions, what needs
 clarification, and where deeper investigation would pay off. Prioritize
 actionable insight over enumeration.

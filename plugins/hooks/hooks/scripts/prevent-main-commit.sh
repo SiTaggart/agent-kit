@@ -31,6 +31,12 @@ if isinstance(data, dict):
         command = tool_args["CommandLine"]
     elif isinstance(data.get("command"), str):
         command = data["command"]
+# A literal search for a command is common during reviews. Keep checking
+# compound commands and substitutions with the full policy below.
+if command.lstrip().startswith(("rg ", "grep ")) and "--pre" not in command and not any(
+    marker in command for marker in ("\n", ";", "|", "&", "$", "`", "<", ">")
+):
+    command = ""
 sys.stdout.write(command)
 '); then
   echo "Blocked: Could not parse hook input for branch protection." >&2
@@ -65,7 +71,35 @@ if echo "$command" | grep -qE "\\b(chmod|chown)${recursive_flag}"'|(^|[;&|][[:sp
   exit 2
 fi
 
-if echo "$command" | grep -qE '\bgit\s+(commit|merge|rebase|cherry-pick)'; then
+if echo "$command" | grep -qE '\bgit[[:space:]]+worktree[[:space:]]+remove[[:space:]]+([^;|&]*[[:space:]])?(--force|-f)([[:space:];|&]|$)'; then
+  echo "Blocked: Forced worktree removal can discard local changes." >&2
+  exit 2
+fi
+
+if echo "$command" | grep -qE '\bgit[[:space:]]+push([[:space:];|&]|$)'; then
+  if ! printf '%s' "$command" | python3 -c '
+import re
+import shlex
+import sys
+
+for segment in re.split(r"[;|&\n]", sys.stdin.read()):
+    match = re.search(r"\bgit\s+push\b(.*)", segment)
+    if not match:
+        continue
+    args = shlex.split(match[1])
+    if "--dry-run" in args or "-n" in args:
+        continue
+    for arg in args:
+        target = arg.split(":")[-1].lstrip("+")
+        if target in ("main", "master", "refs/heads/main", "refs/heads/master"):
+            sys.exit(2)
+'; then
+    echo "Blocked: Cannot push directly to main or master." >&2
+    exit 2
+  fi
+fi
+
+if echo "$command" | grep -qE '\bgit\s+(commit|merge|rebase|cherry-pick|push([[:space:]]+(-u|--set-upstream|--force-with-lease|origin|HEAD))*[[:space:]]*([;|&]|$))'; then
   # Antigravity runs plugin hooks from the plugin root, passing the workspace path in stdin.
   hook_cwd=$(printf '%s' "$input" | python3 -c '
 import json
@@ -84,7 +118,7 @@ if isinstance(cwd, str):
   fi
 
   if [ "$current_branch" = "main" ] || [ "$current_branch" = "master" ]; then
-    echo "Blocked: Cannot commit directly to '$current_branch' branch. Create a feature branch first using 'git checkout -b <branch-name>'." >&2
+    echo "Blocked: Cannot commit directly to '$current_branch' or push it directly. Use a feature branch." >&2
     exit 2
   fi
 fi

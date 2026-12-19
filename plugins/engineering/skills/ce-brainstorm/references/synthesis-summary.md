@@ -25,7 +25,7 @@ Up to four named sections, each **render-conditional** on having something to sa
 3. **What's not in scope** (conditional) — 1–3 bullets or a single sentence. Only when deferred items would surprise a downstream reader.
 4. **Call outs** (conditional) — 0–3 bullets. Residual forks the dialogue didn't resolve: post-dialogue consequences, silent agent inferences, or — in pre-loaded contexts — scope bets the user is seeing for the first time. **Not "questions the agent could have asked in Phase 1.3 but didn't"** — that reads as a failed integration check; flag the gap rather than padding the section.
 
-Close Path B with the confirmation: *"Confirm and I'll write the requirements doc next, drawing on our dialogue and this synthesis. Or tell me what to change."* — the phrasing sets the expectation that confirm → doc-write. Ask it open-ended, no option menu (Interaction Rule 5(a): a menu would steer feedback toward the parts it lists).
+Close Path B by asking whether the synthesis reflects the intended scope. Invite corrections before writing.
 
 ### The Path A / Path B gate
 
@@ -73,7 +73,7 @@ Before emitting, re-read the draft as the user would. Two failure modes: the syn
 - Re-stating the chosen Phase 2 approach as a call-out — one sentence of "What we're building" at most.
 - Padding a section to hit a count — omit it instead.
 - Pasting the internal three-bucket draft into chat — that volume problem is why stage 2 exists.
-- Floating questions adjacent to the synthesis — if a question can't be defaulted, pause, resolve it (blocking tool for bounded options, open-ended per Rule 5(a) otherwise), integrate, then present. Never present with unresolved side-questions.
+- Resolve open decisions that would change the requirements before presenting the synthesis.
 
 ### Worked example: compression from internal draft to scoping synthesis (Standard tier)
 
@@ -108,11 +108,11 @@ A revision is not a confirmation. After any user revision — even a trivially-u
 
 Track which synthesis items the user touched per round. The soft-cut fires **only when the same item is revised twice** — new-item revisions across rounds proceed without limit. "Same item" means the same underlying decision regardless of wording or section: a revision may cause stage 2 to re-derive, and a Trade-off in round one may return as a Call-out in round two. A bullet formed by collapsing prior bullets inherits the "touched" status of its constituents.
 
-When the soft-cut fires, ask with the platform's blocking question tool (see `../ce-conventions/SKILL.md`), two options: `Proceed and write the requirements doc` / `Hold off — keep discussing before the doc`.
+If discussion stalls, ask whether to write the agreed requirements or keep discussing the open point.
 
 ## Self-redirect
 
-If the user's response signals they're in the wrong skill ("this is too small, just /ce-work it"): stop ce-brainstorm, suggest the skill they appear to want, offer to load it in-session, and don't argue. The scoping synthesis is an honest checkpoint — discovering the skill choice was wrong by reading it is a legitimate outcome.
+When the user changes direction, follow the updated request.
 
 ## Doc shape after confirmation
 

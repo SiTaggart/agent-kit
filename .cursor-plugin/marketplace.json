@@ -11,31 +11,31 @@
     {
       "name": "engineering",
       "source": "./plugins/engineering",
-      "version": "0.2.15",
+      "version": "0.2.16",
       "description": "Project control, planning, implementation, code review, debugging, and code taste."
     },
     {
       "name": "git",
       "source": "./plugins/git",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "description": "Commits, pull requests, worktrees, Git history, and review feedback."
     },
     {
       "name": "knowledge",
       "source": "./plugins/knowledge",
-      "version": "0.2.3",
+      "version": "0.2.4",
       "description": "Markdown wiki maintenance, Obsidian, QMD, session research, and retained learnings."
     },
     {
       "name": "hooks",
       "source": "./plugins/hooks",
-      "version": "0.2.3",
+      "version": "0.2.4",
       "description": "Independently switchable shell command safeguards."
     },
     {
       "name": "design-guide",
       "source": "./plugins/design-guide",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "UI, accessibility, component, and design-system guidance."
     }
   ]

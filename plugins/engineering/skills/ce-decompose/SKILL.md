@@ -6,11 +6,7 @@ argument-hint: "[optional: branch/PR/path to the diff] [optional: threshold:<lin
 
 # Decompose An Oversized Change
 
-A large diff is not a unit of work — it is a signal that the change was never split. This skill takes over **after** your normal loop has produced such a diff and carves it into pieces small enough that a human can review each one with real confidence.
-
-You arrive here with code already written. Your ideate → brainstorm → plan → work loop ran up front; it produced a change that is correct (or close) but too big to review in one pass. This skill does not re-open the product contract or re-plan the feature — it operates on the diff that loop produced and turns it into reviewable increments.
-
-`ce-plan` defines **HOW** to build from settled requirements. `ce-work` executes a scoped task. `ce-decompose` sits downstream of both: it is the back-half tool you reach for when the work is done but the diff is too large to ship as one reviewable chunk.
+Split an existing diff into independently verifiable units. Preserve the agreed behavior and explain any dependency that constrains the order.
 
 ## When To Reach For This
 
@@ -30,7 +26,7 @@ The core heuristic: **any change large enough that you cannot hold it in your he
 
 The number is a proxy. Every step returns to the real question: *can a careful human review this piece and be confident it is correct?* If no, it is still too big.
 
-This loop is **human-in-the-loop by default**: confirm the carve strategy and the seams before executing (ask via the platform's blocking question tool — see `../ce-conventions/SKILL.md`). Do not run the full loop autonomously unless the user explicitly asks. Launch independent pieces as concurrent subagents in one batch; dependent pieces run in sequence.
+Confirm consequential seams before executing unless the user has already approved them. A request for a breakdown ends with a proposal. Commit, publish or discard work only when specifically authorized.
 
 ## The Loop
 
@@ -93,19 +89,16 @@ Carve the existing code into the units from Step 3, preserving the work. The out
 
 - **Map changes to units.** Assign each changed file (or region) to exactly one unit. Prefer **file-level grouping** — it is clean and matches the house commit convention. When a single file genuinely mixes concerns across units, split that file's changes by hunk; if the file *is* the seam, keep it as one unit.
 - **Order by dependency.** A unit that others build on lands first. Each commit/PR in the stack must build and pass its own tests on its own — no unit may depend on code that lands later.
-- **Mechanics.** Build the stack by re-applying the existing changes in grouped commits, or as a branch/PR per unit. To group commits, `git reset --mixed <base>` first — a `--soft` reset leaves the whole diff staged in the index, so the first `git-commit` would sweep in every sibling unit's files and collapse the stack; `--mixed` keeps the changes in the working tree but unstages them, so each unit stages cleanly. For **file-level** units, use `git-commit` once each unit's files are grouped. For **partial-file (hunk-split)** units, do **not** hand off to `git-commit` — it stages whole files by name and would re-stage the sibling units' hunks in the same file, collapsing the split back together. Instead stage the hunks directly (`git add -p`) and commit in place, then move to the next unit.
-- **Publish PR stacks with an installed `gh-stack` companion when available.** It owns non-interactive branch, submit, rebase, and verification mechanics. If `gh stack` is unavailable or the repository is not enabled for GitHub Stacked PRs, fall back to creating each PR manually with its base set to the previous unit's branch (`gh pr create --base <prev-unit-branch>`). A later PR based on the repo default re-includes earlier units and is not independently reviewable.
-- **Recurse.** If a unit's own diff is still over threshold, it was not atomic. Run Step 3 on that unit and split again. Decomposition is recursive until every piece is reviewable.
+- Preserve existing changes. Build the requested stack on isolated branches. Keep each unit independently verifiable.
+- For authorized PR stacks use an installed `gh-stack` companion when available. Otherwise report dependencies and branch order.
+- Split further only when a unit still contains independent changes.
 
 ### Step 4b: Reference & Rebuild (discard path)
 
 When the existing code isn't worth preserving, rebuild each unit cleanly.
 
-- **Snapshot before discarding.** The discarded diff is your rebuild reference, so never destroy the only copy. Before any reset or close, capture a recoverable snapshot **that includes untracked files** — a WIP commit on a throwaway branch (`git add -A && git commit`) or `git stash -u`. Plain `git stash` and `git diff > patch` both omit untracked paths, so a bare patch must be paired with an archive of the untracked files. Confirm with the user before the destructive step, especially when the change is an uncommitted working tree.
-- **Then discard the working copy.** With the snapshot safe, reset the branch / close the throwaway so the clean rebuild starts from base. Keep only what you learned about the shape in Step 3; carrying the tangled code forward re-imports the sprawl you set out to remove.
-- **Dispatch fresh agents** on the units, each starting clean from the unit's goal and the surrounding real code — not from the discarded diff.
-- **Parallelize by the dependency graph.** Units with no dependency between them launch concurrently in one batch; dependent units run in sequence. When parallel agents would edit overlapping files, isolate each in its own worktree (`git-worktree` / `isolation: "worktree"`).
-- **Recurse.** Each rebuilt unit is itself subject to the threshold — if one comes back over the line, decompose it again.
+- Keep a recoverable copy of all work, including untracked files. A snapshot does not authorize deletion.
+- Rebuild from the agreed base in an isolated checkout. Preserve the original work. Run independent pieces in parallel only when their writes are isolated.
 
 ### Step 5: Review Incrementally
 
@@ -122,7 +115,3 @@ Keep the user oriented with a compact status:
 - The stack or dispatch state — which commits/PRs exist or which agents are running, in parallel vs sequence, and where each piece stands.
 - Any unit that came back over threshold and is being decomposed recursively.
 - The exit signal: the point at which every remaining piece is small enough to review with confidence.
-
-## Next Step
-
-Recommend the next step for the current carve state and fire it (see `../ce-conventions/SKILL.md` for menu conventions): `ce-plan` when the unit set warrants a durable plan, `ce-work` for an incomplete or rebuild-path unit, `ce-quality-gate` → `ce-review` per landed unit, and `git-commit` / an installed `gh-stack` companion / `git-commit-push-pr` to land reviewed units (stacked units use the companion; only independent PRs ship via `git-commit-push-pr`).

@@ -37,4 +37,4 @@ jobs:
         run: bun run validate
 
       - name: Test
-        run: bun test
+        run: bun run test

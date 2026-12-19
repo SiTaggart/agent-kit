@@ -1,6 +1,6 @@
 ---
 name: qmd-knowledge-base
-description: Preflight non-trivial tasks against this machine's indexed knowledge base (~12k markdown docs of wikis, specs, decisions, prior plans, and session retros) when prior decisions, product intent, ownership, conventions, expected behavior, or known failures could change the correct solution—even when the prompt does not request history. Skip only mechanical work fully defined by live source. Routes searches to relevant collections and classifies evidence authority; use QMD MCP tools when available, and the CLI only when MCP tools are unavailable.
+description: Check relevant indexed decisions, conventions and prior failures when they could affect non-trivial work. Use QMD MCP when available.
 ---
 
 # QMD Knowledge Base Router

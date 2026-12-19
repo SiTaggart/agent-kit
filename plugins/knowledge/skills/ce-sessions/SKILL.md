@@ -42,7 +42,7 @@ These rules apply at all times during orchestration and synthesis.
 
 ## Execution
 
-If no question argument is provided, ask what the user wants to know about their session history. Use the platform's blocking question tool (fall back to a question in chat when the tool is unavailable). Never silently skip the question.
+If the research question is missing, ask what the user wants to know about their session history.
 
 ### Step 1 — Determine scan window
 

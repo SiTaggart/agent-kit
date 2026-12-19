@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "hooks",
   "displayName": "Hooks",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "Independently switchable shell command safeguards.",
   "author": {
     "name": "Simon Taggart",

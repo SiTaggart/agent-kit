@@ -20,10 +20,7 @@ Use `ce-review` only after work exists as a branch, PR, or local diff.
 
 Arguments may include `mode:headless` and a document path.
 
-- **Headless** - apply only trivial-safe fixes, then return a compact envelope
-  with counts and remaining findings. No questions.
-- **Interactive** - apply trivial-safe fixes, present findings, and ask what to
-  do next.
+Headless mode returns the compact report without questions. Interactive mode returns findings. Both are read-only unless the request also authorizes edits.
 
 If headless mode has no path, stop with:
 
@@ -106,7 +103,7 @@ payments, privacy, credentials, external APIs, migrations, or persisted data.
 
 ## Fix Policy
 
-Apply trivial-safe fixes directly:
+When asked to edit, apply only authorized corrections such as:
 
 - typo or obvious grammar fix
 - stale internal section reference
@@ -173,22 +170,4 @@ deeper review option.
 
 ## Interactive Output
 
-Start with the same findings, then ask one blocking question when available:
-
-```text
-Document review complete. What should I do with the remaining findings?
-```
-
-Options:
-
-1. Apply proposed fixes
-2. Walk through decisions
-3. Record unresolved decisions in the document
-4. Report only
-5. Proceed to the next loop
-
-Use the platform's blocking question tool when available. Fall back to a
-numbered list only when the tool is unavailable or errors.
-
-Apply only the option the user selects. If edits are made, read back the changed
-lines and re-run the short review pass on the edited sections before returning.
+Return findings with locations and the consequence for the reader. Identify any applied edits separately. Ask only when a decision blocks requested work.

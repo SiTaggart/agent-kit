@@ -1,13 +1,13 @@
 ---
 name: ce-council
-description: "Run any question, idea, or decision through a council of 5 AI advisors who independently analyze it, peer-review each other anonymously, and synthesize a final verdict. Use when the user asks for ce-council, council this, run the council, war room this, pressure-test this, stress-test this, debate this, validate this, get multiple perspectives, or when they are torn between meaningful options. Do not trigger on simple factual questions, trivial yes/no questions, implementation tasks, or casual should-I questions without a real tradeoff."
+disable-model-invocation: true
+description: Run five independent advisors and five anonymous peer reviews for an explicitly requested council or war room. Use ordinary analysis for a request to validate or pressure-test an idea.
 ---
 
 # LLM Council
 
 Run a consequential question through 5 independent advisors, have them
-peer-review each other anonymously, then synthesize a final verdict. Use this
-when a single answer is likely to miss important tradeoffs.
+peer-review each other anonymously, then synthesize a final verdict. Reserve this format for an explicit council request.
 
 The council is for decisions where being wrong is expensive. It is not for
 factual lookups, simple implementation tasks, or questions with one correct
@@ -26,9 +26,7 @@ Bad council questions:
 - "What's the time complexity of mergesort?"
 - "Should I use markdown?"
 
-If the question has genuine uncertainty, meaningful stakes, and multiple
-plausible answers, run the council. If the user already knows the answer and
-only wants validation, the council should still challenge the premise.
+When explicitly invoked, test the premise even if the user has a preferred answer.
 
 ## The Five Advisors
 
@@ -264,13 +262,3 @@ Every council session produces one file:
 
 In the chat response, give the recommendation summary and a link to the report.
 Do not dump the full report into chat unless the user asks.
-
-## Next Step
-
-The council exists to produce a decision, so help the user act on it: offer the
-next step via the platform's blocking question tool (see
-`../ce-conventions/SKILL.md`). Gate the options on what the recommendation
-calls for — `ce-plan`/`ce-work` when the decision is to build a specific thing,
-`ce-brainstorm`/`ce-grill` when the direction still needs shaping, or the
-relevant investigation skill when the recommendation hinges on something
-unverified.

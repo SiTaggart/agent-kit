@@ -19,7 +19,7 @@ review.
 ## Contract
 
 For the touched surface: formatting, lint, and type checks are clean, relevant
-tests pass, relevant taste-skill issues are fixed, warnings count when the
+tests pass, design concerns are resolved or explained, warnings count when the
 project treats warnings as failures, and local `AGENTS.md`, `CLAUDE.md`, and
 nearby code conventions are followed.
 
@@ -46,10 +46,7 @@ exists, say which proof is unavailable and use the closest representative check.
 
 ### 3. Iterate Until Clean
 
-Run checks and fix failures caused by the changed surface. Treat relevant
-taste-skill violations like lint failures for touched code. Never make a check
-pass by weakening it (the global Non-Negotiables apply), and do not expand
-scope into unrelated cleanup. If a check fails from unrelated baseline noise,
+Run checks and fix failures caused by the changed surface. Explain design tradeoffs separately from mechanical failures. Keep checks intact and avoid unrelated cleanup. If a check fails from unrelated baseline noise,
 capture the exact failure and prove the touched surface with the narrower
 available command.
 
@@ -83,18 +80,3 @@ one-caller helper in code that was done earlier.
 Return a compact status: touched files checked, commands run and results,
 code-shape issues fixed or still present, unrelated baseline failures if any,
 and what this gate did not prove — especially product/browser behavior.
-
-### 6. Recommend The Next Step
-
-Recommend what to run next based on the result and risk, and fire it via the
-platform's blocking question tool (see `../ce-conventions/SKILL.md`). Missing
-or inconclusive product/browser proof wins over every clean branch: route back
-to `ce-work` to complete the proof, and never offer shipping from a
-mechanically clean but behaviorally unproven gate. Otherwise: `ce-review` for
-substantial or risky work, `git-commit-push-pr` / `git-commit` for narrow
-low-risk proven work, `ce-simplify-code` when a non-trivial simplification or
-reported exception remains, `ce-debug` when a touched-file failure persists —
-never review or ship while the surface is failing.
-
-**Sub-step guard:** when `ce-work` (or another skill) invoked this gate as a
-sub-step, skip the menu — return the report and let the caller own the routing.

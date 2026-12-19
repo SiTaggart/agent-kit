@@ -33,8 +33,7 @@ Report the machine-wide root-session count before naming a signal recurring.
 Gather the smallest evidence set that can justify a change:
 
 1. Read the candidate owner file and any references it says are part of its
-   contract. For shared skills, also read the canonical `.agents` `AGENTS.md`
-   and `README.md`.
+   contract. Read the owning repository’s guidance and README.
 2. Query QMD, usually collection `ai`, for exact terms first:
    - `lex: <skill-name> gotcha proposal correction retry failure`
    - `vec: how has <skill-name> caused friction or needed improvement`
@@ -113,8 +112,7 @@ Choose one owner in this order:
 1. The personal or project skill actually invoked for skill-specific behavior.
 2. The nearest tracked `AGENTS.md` or `CLAUDE.md` ancestor covering the touched
    files for repository-local rules.
-3. The canonical shared `/Users/staggart/.agents/skills/<name>/SKILL.md` or root
-   `AGENTS.md` only for genuinely cross-project behavior.
+3. For cross-project behavior, locate the authoring repository. In Agent Kit, use `plugins/<plugin>/skills/<name>/SKILL.md` for a skill or `personal/AGENTS.md` for shared preferences.
 
 Resolve symlinks and generated mirrors to their canonical source. Never patch
 `.generated/`, `~/.claude`, `~/.config/opencode`, or mirrored Codex copies.
@@ -173,13 +171,12 @@ After editing:
 
 1. Read back every changed line.
 2. Run `git diff --check` in every edited repository.
-3. Render shared skill changes with `bun run render` from the `.agents` root.
-4. Run `bun run test` only when source code, render behavior, hooks, or scripts
-   changed. For a SKILL.md-only patch, render plus readback is enough.
-5. If the behavior is non-trivial and cheap to exercise, forward-test the skill
-   on one realistic prompt. Skip forward-testing for tiny wording patches and
-   say so.
-6. Finish with `git status --short` and prove `HEAD` did not change.
+3. Use the owning repository's checks. In Agent Kit run `bun run validate`.
+   For code, hooks or scripts also run `bun run type-check`, `bun run check` and `bun run test`.
+4. For a behavior change compare a representative task before and after the edit.
+   Include a similar task that should stay unaffected. When retiring a rule,
+   check whether the original failure returns. Report any untested behavior.
+5. Finish with `git status --short` and verify that HEAD did not change.
 
 ## Output
 

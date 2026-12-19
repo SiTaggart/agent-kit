@@ -104,19 +104,22 @@ test("fails closed when hook input cannot be parsed", async () => {
   expect(result.stderr).toContain("Could not parse hook input");
 });
 
-test("blocks commit operations on main", async () => {
-  const repo = await makeTempRoot("agents-hook-main-");
-  tempRoots.push(repo);
-  await Bun.$`git -C ${repo} init -b main`.quiet();
+test.each(["git commit -m test", "git push origin HEAD", "git push --force-with-lease"])(
+  "blocks protected branch operation on main: %s",
+  async (command) => {
+    const repo = await makeTempRoot("agents-hook-main-");
+    tempRoots.push(repo);
+    await Bun.$`git -C ${repo} init -b main`.quiet();
 
-  const result = await runHook({
-    cwd: repo,
-    input: JSON.stringify({ tool_input: { command: "git commit -m test" } }),
-  });
+    const result = await runHook({
+      cwd: repo,
+      input: JSON.stringify({ tool_input: { command } }),
+    });
 
-  expect(result.exitCode).toBe(2);
-  expect(result.stderr).toContain("Cannot commit directly to 'main'");
-});
+    expect(result.exitCode).toBe(2);
+    expect(result.stderr).toContain("Cannot commit directly to 'main'");
+  },
+);
 
 test.each([
   "rm -rf build",
@@ -135,6 +138,12 @@ test.each([
   "git restore file.txt",
   "git stash clear",
   "git push --force origin main",
+  "git push origin main",
+  "git push -u origin HEAD:refs/heads/master",
+  "git push origin feature:main",
+  "git worktree remove --force old",
+  "git worktree remove -f old",
+  "rg example && git push origin main",
   "terraform destroy",
   "docker system prune -af",
   "docker volume prune",
@@ -160,6 +169,11 @@ test.each([
   'orca worktree rm --worktree "path:/tmp/x"',
   'orca worktree rm --worktree "path:/tmp/x" --force',
   "git worktree remove build",
+  "git worktree remove feature-f",
+  "git push -u origin feature",
+  "git push origin main:feature",
+  "git push --dry-run origin main",
+  'rg "rm -rf" README.md',
   "rm file.txt",
   "rm -f file.txt",
   "chown --reference=other file.txt",
@@ -190,7 +204,9 @@ test("reads Cursor beforeShellExecution payloads", async () => {
 
 test("allows push with force-with-lease", async () => {
   const result = await runHook({
-    input: JSON.stringify({ tool_input: { command: "git push --force-with-lease" } }),
+    input: JSON.stringify({
+      tool_input: { command: "git push --force-with-lease origin feature" },
+    }),
   });
 
   expect(result.exitCode).toBe(0);
