@@ -3,61 +3,20 @@ name: git-clean-gone-branches
 description: Clean up local branches whose remote tracking branch is gone. Use when the user says "clean up branches", "delete gone branches", "prune local branches", "clean gone", or wants to remove stale local branches that no longer exist on the remote. Also handles removing associated worktrees for branches that have them.
 ---
 
-# Clean Gone Branches
+# Clean gone branches
 
-Delete local branches whose remote tracking branch has been deleted, including any associated worktrees.
+Run `bash "$SKILL_DIR/scripts/clean-gone"` from the target repository.
+Resolve SKILL_DIR from this installed skill. The script fetches and prunes
+remote tracking refs, then reports local candidates and their risks. Pass a
+verified base ref as the first argument when origin/HEAD is unavailable.
 
-## Workflow
+A missing upstream does not prove that local work is saved. Show the base,
+branches, local-only commit counts and worktree state. Skip protected branches, unknown bases,
+unique commits and occupied worktrees, including clean ones. Never remove a
+worktree as part of branch cleanup. Offer separate inspection of retained work.
 
-### Step 1: Discover gone branches
-
-Run the discovery script to fetch the latest remote state and identify gone branches:
-
-```bash
-bash scripts/clean-gone
-```
-
-[scripts/clean-gone](./scripts/clean-gone)
-
-The script runs `git fetch --prune` first, then parses `git branch -vv` for branches marked `: gone]`.
-
-If the script outputs `__NONE__`, report that no stale branches were found and stop.
-
-### Step 2: Present branches and ask for confirmation
-
-Show the user the list of branches that will be deleted. Format as a simple list:
-
-```
-These local branches have been deleted from the remote:
-
-  - feature/old-thing
-  - bugfix/resolved-issue
-  - experiment/abandoned
-
-Delete all of them? (y/n)
-```
-
-Wait for the user's answer using the platform's blocking question tool (fall back to a question in chat when the tool is unavailable). Never silently skip the question.
-
-This is a yes-or-no decision on the entire list -- do not offer multi-selection or per-branch choices.
-
-### Step 3: Delete confirmed branches
-
-If the user confirms, delete each branch. For each branch:
-
-1. Check if it has an associated worktree (`git worktree list | grep "\\[$branch\\]"`)
-2. If a worktree exists and is not the main repo root, remove it first: `git worktree remove --force "$worktree_path"`
-3. Delete the branch: `git branch -D "$branch"`
-
-Report results as you go:
-
-```
-Removed worktree: .worktrees/feature/old-thing
-Deleted branch: feature/old-thing
-Deleted branch: bugfix/resolved-issue
-Deleted branch: experiment/abandoned
-
-Cleaned up 3 branches.
-```
-
-If the user declines, acknowledge and stop without deleting anything.
+Accept a named subset of eligible branches. Get confirmation for the exact
+list before deletion. Recheck each selected branch and its tip, then use only
+Git's non-forced branch deletion option for still eligible entries. If the
+host blocks deletion or Git refuses it, leave the branch intact and report
+the reason. Verify and report deleted and retained names.

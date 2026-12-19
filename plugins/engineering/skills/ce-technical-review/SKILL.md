@@ -9,5 +9,5 @@ This skill is an alias for `ce-review` in `deep` mode — the deep review now
 owns the full multi-pass flow, including untracked-file scoping with secrets
 exclusion and the optional thermo-nuclear maintainability pass.
 
-Load `../ce-review/SKILL.md` and run it in `deep` mode, passing through any
+Load `../ce-review/SKILL.md` and run it in `deep` mode without editing, passing through any
 arguments (`base:<ref>`, `plan:<path>`, PR/branch target) supplied here.

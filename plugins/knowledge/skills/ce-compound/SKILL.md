@@ -6,16 +6,13 @@ argument-hint: "[optional: brief context] [mode:headless] "
 
 # /ce-compound
 
-Coordinate parallel subagents to document a recently solved problem while
+Document a recently solved problem while
 context is fresh, creating structured documentation in `.ai/solutions/` with
 YAML frontmatter for searchability. Each documented solution compounds the
 team's knowledge: the first solve takes research; the next occurrence takes
 minutes.
 
-Subagents return text; the orchestrator writes the one deliverable — the
-solution doc. Two maintenance side effects are expected, not extra
-deliverables: a `CONCEPTS.md` create/update (Phase 2.4) and a small
-instruction-file edit when the Discoverability Check finds a gap.
+The parent writes the solution. Treat glossary and instruction changes as separate decisions.
 
 ## Usage
 
@@ -45,7 +42,7 @@ treating the remainder as the context hint).
 
 | Mode | When | Behavior |
 |------|------|----------|
-| **Interactive** (default) | No mode token | Mode question, session-history question (Full only), discoverability consent, "What's next?" menu |
+| **Interactive** (default) | No mode token | Select depth from the evidence. Ask before accessing private history. |
 | **Headless** | `mode:headless` present | See Headless below |
 
 ### Headless
@@ -56,8 +53,7 @@ detected, headless applies for the entire run:
 - No blocking questions. Run **Full mode without session history**; the doc
   produced is identical to an interactive Full run's.
 - Skip Phase 3 reviews (no one to act on findings).
-- Apply the Discoverability Check edit silently; report it under
-  "Instruction-file edit".
+- Report discoverability gaps as recommendations. Leave instruction files unchanged.
 - Never invoke `ce-compound-refresh`; put any scope hint in the report's
   "Refresh recommendation" line.
 - End with the structured terminal report under Success Output — no menu.
@@ -83,20 +79,10 @@ process:
 
 ## Execution Strategy
 
-**Interactive:** recommend a mode by judgment — Lightweight for a simple fix
-or a session near context limits, Full otherwise — and confirm with one
-blocking question (fall back to a question in chat when the tool is unavailable):
-
-```
-1. Full — researches, cross-references, and reviews the solution.
-2. Lightweight — same doc, single pass; no duplicate detection.
-```
-
-If the user chooses Full, ask one follow-up: whether to also search harness
-session history (it adds time and tokens). Yes → invoke `ce-sessions` in
-Phase 1; no → skip it.
-
----
+Use lightweight mode for a clear learning with sufficient evidence. Use
+full mode when overlap, missing evidence or a requested review warrants
+it. Search private history only when authorized. In headless mode follow
+the history restriction above.
 
 ### Full Mode
 
@@ -110,8 +96,8 @@ are cautionary context. Tag anything that lands in the doc with
 
 #### Phase 1: Research
 
-Launch the three subagents in parallel first, then invoke `ce-sessions` (only
-if the user opted in) — the background subagents keep running underneath.
+Use independent researchers when investigations are separable. Run small tasks inline. Invoke `ce-sessions` (only
+if the user opted in).
 Each subagent returns text to the orchestrator.
 
 1. **Context Analyzer** — classify the problem against
@@ -176,6 +162,8 @@ Wait for all Phase 1 inputs, then the orchestrator:
 
 #### Phase 2.4: Vocabulary Capture
 
+Edit the glossary only if the requested scope includes it. Otherwise report proposed terms and skip this step.
+
 Read `references/concepts-vocabulary.md`, then scan the new doc **and** the
 surrounding conversation for qualifying domain terms. If `CONCEPTS.md` exists
 at repo root, add missing qualifying terms and refine entries where new
@@ -198,9 +186,7 @@ create it:
   `ce-compound-refresh`.
 
 Record the outcome either way (e.g., "Vocabulary capture: scanned, no
-qualifying terms"). Apply edits silently in every mode — vocabulary capture
-is a side effect of compounding, not a per-run decision. Lightweight runs the
-update-only version (no creation/seeding).
+qualifying terms"). Apply vocabulary changes only within authorized scope.
 
 #### Phase 2.5: Selective Refresh Check
 
@@ -215,11 +201,9 @@ learning first.
 
 ### Discoverability Check
 
-Run the shared check in `references/discoverability-check.md`. Mode-specific
-interaction for this skill: **full interactive** — show the proposed change
-and get consent via the blocking question tool before editing; **lightweight**
-— output a one-liner note and move on; **headless** — apply the edit directly
-without prompting and surface it in the terminal report under
+Read [the shared check](references/discoverability-check.md). Recommend
+any needed instruction change. In interactive runs, apply it only with
+explicit authorization. Headless runs leave instructions unchanged.
 "Instruction-file edit".
 
 #### Phase 3: Optional Enhancement (interactive Full only)
@@ -271,8 +255,8 @@ File: .ai/solutions/<category>/<filename>.md  (created | updated)
 Track: <bug | knowledge>
 Category: <category>
 Overlap: <none | low | moderate — see <path> | high — existing doc updated>
-Instruction-file edit: <none needed | applied to <path> | gap noted, not applied>
-CONCEPTS.md: <scanned, no qualifying terms | created with N entries (M seeded from the learning's area) | updated — N added, N refined>
+Instruction-file edit: <none needed | gap noted, not applied>
+CONCEPTS.md: <recommendation only | scanned, no qualifying terms | created with N entries (M seeded from the learning's area) | updated — N added, N refined>
 Refresh recommendation: <none | scope hint for /ce-compound-refresh>
 
 Documentation complete
@@ -295,7 +279,4 @@ Report what happened — no fixed transcript: the file path(s) written and
 whether created or updated (name the matched doc and dimensions when high
 overlap triggered an update), track and category, the overlap outcome, what
 auto memory or session history contributed (if anything), the vocabulary
-capture outcome, and any specialized reviews run. Then present the
-"What's next?" options (continue workflow — recommended, link related docs,
-view the doc, other) using the platform's blocking question tool (fall back to a question in chat when the tool is unavailable). Do not end the turn without the user's
-selection.
+capture outcome, and any specialized reviews run.

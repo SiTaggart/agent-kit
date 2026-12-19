@@ -10,10 +10,8 @@ Publish approved feedback changes and close out their review threads.
 
 ## Preconditions
 
-Confirm that every in-scope comment has already been triaged and has an agreed
-resolution, any required code changes, validation results, and a reply draft.
-If this handoff is missing or incomplete, stop and ask the user to run
-`ce-triage-pr-feedback` first. Do not triage feedback or edit code here.
+Confirm that each comment has an agreed resolution, verified changes when needed and a reply draft.
+If the handoff is incomplete, run `ce-triage-pr-feedback` within the authorized scope. Report unresolved decisions. Publish only approved replies and changes.
 
 ## Bot identity
 

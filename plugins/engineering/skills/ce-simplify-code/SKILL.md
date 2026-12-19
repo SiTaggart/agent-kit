@@ -39,7 +39,7 @@ If the scope is empty, ask what to simplify rather than guessing.
 
 ## Step 2: Identify The Behavior Contract
 
-Before editing, state the behavior that must remain identical:
+Identify the behavior to preserve. State it when the scope is ambiguous:
 
 - inputs and outputs
 - error behavior
@@ -126,16 +126,3 @@ Briefly report:
 - any skipped findings and why they were not worth changing
 
 If the code was already clean, say so and list the checks performed.
-
-## Step 7: Recommend The Next Step
-
-After the summary, recommend what to run next and fire it, following the
-shared menu conventions (see `../ce-conventions/SKILL.md`) — including the
-sub-step guard: when `ce-quality-gate`, `ce-work`, or another skill invoked
-this as a sub-step, return the summary and let the caller route.
-
-Gate the options on the outcome: changed-but-ungated code → `ce-quality-gate`
-on the touched files (recommended); already gated or substantial/risky →
-`ce-review`, or `git-commit-push-pr` / `git-commit` for a narrow,
-already-clean change; a surfaced behavior risk or product question →
-`ce-debug`, or pause for product input rather than shipping.

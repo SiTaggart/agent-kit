@@ -13,10 +13,9 @@ message.
 1. Read the repository instructions, status, diff, branch, and recent commit
    subjects.
 2. Stop if there is nothing to commit.
-3. If HEAD is detached or the branch is the default branch, ask before
-   committing.
+3. Use the designated feature branch. Resolve detached HEAD or a protected branch before committing.
 4. Stage only the requested files. Exclude unrelated changes, generated output,
-   secrets, and credentials.
+   secrets, and credentials. Check the staged diff, including all previously staged files, before committing. Run configured secret checks. Stop if unrelated work would enter the commit.
 5. Create the commit, then verify it with `git status` and `git log -1`.
 
 ## Commit message

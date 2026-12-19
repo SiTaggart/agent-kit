@@ -121,15 +121,12 @@ change.
 
 ## Step 3: Review Passes
 
-For small changes, run these passes yourself. For medium or large changes, use parallel read-only sub-agents when the platform supports them, one pass per agent. If sub-agents are unavailable, run the passes sequentially.
+Use independent read-only reviewers when they can resolve distinct risks. Handle small changes directly.
 
-In `deep` mode, bias toward parallel specialist reviewers for all applicable
-passes, including small diffs with subtle state, data-flow, contract, security,
-performance, or test-proof risk. Deep mode should increase scrutiny and caller
-coverage; it should not lower the evidence bar or add speculative findings.
+In deep mode, trace callers, state changes, contracts and regression proof beyond the diff. Apply the same evidence bar.
 
 In `deep` mode, when implementation shape is a primary risk — large or
-1000-line-crossing files, sprawling new conditionals, major refactors or
+tightly coupled files, sprawling new conditionals, major refactors or
 changed ownership boundaries, new abstractions or shared helpers, cast-heavy
 or optionality-heavy code — add the
 `ce-thermo-nuclear-code-quality-review` rubric as an extra maintainability
@@ -165,8 +162,7 @@ fails the shared bar; merge duplicates into the retained finding.
 
 ### Context-Isolated Reviewer Routing
 
-For medium or large reviews, and for `deep` reviews, delegate the context-heavy
-passes to sub-agents instead of loading every lens into the parent thread. The
+When isolation helps, delegate context-heavy passes to read-only reviewers. The
 parent keeps review intent, severity, deduplication, and final verdict
 ownership.
 
@@ -193,7 +189,7 @@ including them in the final review.
 
 #### Reviewer Index
 
-Always-on for medium, large, and deep reviews:
+Consider these concerns in the review. Delegate only when an independent pass adds evidence.
 
 - `correctness.md` — logic errors, edge cases, state bugs, error propagation.
 - `maintainability.md` — complexity, coupling, naming, dead code, abstraction
@@ -202,9 +198,9 @@ Always-on for medium, large, and deep reviews:
   test-strategy asks.
 - `project-standards.md` — the repo's own CLAUDE.md/AGENTS.md standards.
 
-Conditional — dispatch when the diff matches:
+Select additional lenses for relevant risks.
 
-- `adversarial.md` — large diffs (>=50 changed lines) or high-risk domains:
+- `adversarial.md` — high-risk changes such as
   auth, payments, data mutations, external APIs.
 - `api-contract.md` — API routes, request/response types, serialization,
   versioning, exported type signatures.
@@ -381,26 +377,4 @@ Before delivering, re-read every finding and ask:
 
 Drop anything that fails those questions.
 
-## Next Step
-
-After the verdict, recommend what to run next and fire it — do not end on a
-bare report. Follow the shared menu conventions (see
-`../ce-conventions/SKILL.md`), including the sub-step guard: when another
-skill invoked this as a sub-step, return the verdict and findings and let the
-caller route.
-
-Gate the routes on the target marker from Step 0. Mutating or apply routes
-(`git-commit-push-pr`, `git-commit`, `ce-work`, `ce-debug`,
-`ce-simplify-code`, or any fix workflow) are visible only when the reviewed
-target is `current-checkout`. For `remote-readonly` targets, render guidance
-only — the review response or fix list tied to the remote diff — and tell the
-user to check out the target before asking for commits or fixes.
-
-For `current-checkout` targets, route by verdict: `Ship it` / `Minor nits` →
-`git-commit-push-pr` (recommended) or `git-commit`, adding `ce-simplify-code`
-only when nits worth cleaning remain; `Needs changes` → `ce-work`
-(or `ce-debug` when the findings are bugs, regressions, or failing tests),
-then re-review the changed surface; `Rethink approach` → `ce-plan`
-(or `ce-brainstorm` / `ce-grill` when the product framing itself is in
-question). Routing to `ce-work` or `ce-debug` is the apply path — never apply
-fixes from here.
+Return the verdict and evidence. Keep remote reviews read-only. Apply changes only in a separately authorized implementation task.

@@ -153,8 +153,7 @@ Invoke `ce-review` only when the change is substantial, risky, or the user asks 
 
 ## Step 8: Finish Clearly
 
-After completing the accepted work, update the source plan's status marker
-when present:
+When plan maintenance is in scope, update its status after completing the accepted work:
 
 - Markdown plans with a status field: change YAML `status: active` to
   `status: completed`.
@@ -165,8 +164,6 @@ Limit this update to the status. Leave it unchanged when work is blocked,
 partially shipped, or intentionally deferred to the user.
 
 Finish with a concise report: what changed, what product contract is now true, what checks or proof passed, what was not verified and why, and any narrow follow-up genuinely outside the accepted contract.
-
-Then recommend the next step for what the work actually produced and fire it via the platform's blocking question tool (see `../ce-conventions/SKILL.md`): `ce-review` for substantial or risky unreviewed change (`deep` for a stricter audit), `git-commit-push-pr` or `git-commit` when clean and proven, `ce-simplify-code` when a non-trivial simplification remains, `ce-compound` when a durable lesson surfaced. Never route to ship while behavior is unproven. If `ce-quality-gate` already routed forward in this session, defer to that handoff.
 
 ## Non-Code Work
 

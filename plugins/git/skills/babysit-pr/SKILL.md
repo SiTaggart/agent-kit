@@ -5,8 +5,7 @@ description: Keep an open pull request green and ready for its author to merge. 
 
 # Babysit a PR
 
-Continuously monitor the pull request associated with this worktree and task
-until it closes or merges.
+For a status watch, report changes without modifying the branch. For requested maintenance, use the workflow below until the PR closes, merges or the user stops monitoring.
 
 Keep the PR mergeable. Keep CI green, triage and resolve code review comments,
 and rebase merge conflicts. The PR author performs the merge.

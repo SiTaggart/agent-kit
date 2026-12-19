@@ -6,10 +6,9 @@ allowed-tools: Bash(git *), Bash(gh *), Read, Edit
 
 # Resolve PR Merge Conflicts
 
-> **Rebase-only. Never a merge commit.**
-> A PR that conflicts with its base is fixed by replaying this branch's commits on top of the updated base (`git rebase`), then `git push --force-with-lease`. `git merge <base>`, `git pull` without `--rebase`, and any move that lands a **merge commit** on the branch are forbidden — the goal is linear history. When a rebase gets hard, the only escape is `git rebase --abort`, never a merge. Plain `git push --force` is also forbidden; always `--force-with-lease`.
+Keep history linear. Rebase onto the updated base. If blocked, preserve work and ask about the conflict. Push only when authorized and use a lease.
 
-**Asking the user:** where a step says "ask the user", use the platform's blocking question tool (fall back to a question in chat when the tool is unavailable).
+Ask for missing decisions using an available host question tool or chat. Wait before taking dependent actions.
 
 ## Context
 
@@ -81,11 +80,11 @@ If a step is genuinely unresolvable, or the same conflicts keep recurring across
 git rebase --abort
 ```
 
-`--abort` returns the branch to exactly where it started, losing nothing. From there, either retry (e.g. `git rebase origin/<base> -X ...`, or interactively drop/reorder) or ask the user how to resolve. Never resolve a hard rebase by merging.
+After aborting, verify branch state. Resolve the specific conflict or ask for the missing decision. Get explicit permission before dropping or reordering commits. Preserve the rebase-only policy.
 
 ## Step 4: Force-push with lease
 
-The rebase rewrote this branch's commits, so its history diverges from the remote. Push with lease so a teammate's concurrent push is not clobbered:
+Push only when the request authorizes updating the remote branch. Use a lease to protect concurrent work.
 
 ```bash
 git push --force-with-lease

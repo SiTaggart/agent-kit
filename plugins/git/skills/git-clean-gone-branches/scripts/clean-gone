@@ -1,48 +1,38 @@
 #!/usr/bin/env bash
-# clean-gone: List local branches whose remote tracking branch is gone.
-# Outputs one branch name per line, or nothing if none found.
-
 set -euo pipefail
 
-# Ensure we have current remote state
-git fetch --prune 2>/dev/null
+git fetch --prune
+base=${1:-refs/remotes/origin/HEAD}
+base_oid=$(git rev-parse --verify --quiet "$base^{commit}" || true)
+current=$(git symbolic-ref -q HEAD || true)
+default=$(git symbolic-ref -q refs/remotes/origin/HEAD || true)
+printf 'Base: %s (%s)\n' "$base" "${base_oid:-unknown}"
+refs=$(git for-each-ref --format='%(refname)%09%(objectname)%09upstream=%(upstream)%09%(worktreepath)' refs/heads/)
+while IFS=$'\t' read -r ref tip upstream worktree; do
+  [[ -n "$ref" && "$ref" != "$current" ]] || continue
+  case "$ref" in
+    refs/heads/main|refs/heads/master|"refs/heads/${default#refs/remotes/origin/}") continue ;;
+  esac
+  upstream=${upstream#upstream=}
+  [[ "$upstream" == refs/remotes/* ]] || continue
+  if git show-ref --verify --quiet "$upstream"; then continue; fi
 
-# Find branches marked [gone] in tracking info.
-# `git branch -vv` output format:
-#   * main           abc1234 [origin/main] commit msg
-#   + feature-x      def5678 [origin/feature-x: gone] commit msg
-#     old-branch     789abcd [origin/old-branch: gone] commit msg
-#
-# The leading column can be: ' ' (normal), '*' (current), '+' (worktree).
-# We match lines containing ": gone]" to find branches whose remote is deleted.
-
-gone_branches=()
-
-while IFS= read -r line; do
-  # Skip the currently checked-out branch (marked with '*').
-  # git branch -D cannot delete the active branch, and attempting it
-  # would halt cleanup before other stale branches are processed.
-  if [[ "$line" =~ ^\* ]]; then
-    continue
+  state=eligible
+  unique=unknown
+  if [[ -n "$base_oid" ]]; then
+    unique=$(git rev-list --count "$base_oid..$tip")
+    if [[ "$unique" != 0 ]]; then state=unmerged; fi
+  else
+    state=unknown-base
   fi
-
-  # Strip the leading marker character(s) and whitespace
-  # The branch name is the first non-whitespace token after the marker
-  branch_name=$(echo "$line" | sed 's/^[+* ]*//' | awk '{print $1}')
-
-  # Validate: skip empty, skip if it looks like a hash or flag, skip HEAD
-  if [[ -z "$branch_name" ]] || [[ "$branch_name" =~ ^[0-9a-f]{7,}$ ]] || [[ "$branch_name" == "HEAD" ]]; then
-    continue
+  if [[ -n "$worktree" ]]; then
+    if ! changes=$(git -C "$worktree" status --porcelain --untracked-files=normal); then
+      state=unreadable
+    elif [[ -n "$changes" ]]; then
+      state=dirty
+    else
+      state=occupied
+    fi
   fi
-
-  gone_branches+=("$branch_name")
-done < <(git branch -vv 2>/dev/null | grep ': gone]')
-
-if [[ ${#gone_branches[@]} -eq 0 ]]; then
-  echo "__NONE__"
-  exit 0
-fi
-
-for branch in "${gone_branches[@]}"; do
-  echo "$branch"
-done
+  printf '%s\t%s\t%s\t%s\t%s\n' "${ref#refs/heads/}" "$tip" "$unique" "$state" "$worktree"
+done <<< "$refs"

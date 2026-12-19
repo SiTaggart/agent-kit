@@ -15,48 +15,22 @@ depend on them.
 Check `$ARGUMENTS` for `mode:headless`. If present, strip it (the remainder is
 the scope hint) and run headless.
 
-### Headless
+## Scope and authority
 
-No user interaction, ever — these rules own all headless behavior for the run:
+An audit or a request to identify stale notes is read-only. A refresh
+can update notes within the requested scope. Treat every classification
+as a recommendation until the action is authorized. This includes metadata,
+cross-references, pattern documents and vocabulary.
 
-- **Never pause for input.** Apply all safe actions directly: Keep, Update,
-  Consolidate, auto-Delete, and Replace with sufficient evidence. If a write
-  succeeds, record it as **applied**; if it fails (e.g., permission denied),
-  record it as **recommended** and continue.
-- **Mark stale when uncertain.** Genuinely ambiguous classification,
-  insufficient Replace evidence, memory-only drift with no codebase
-  corroboration, or substantive inbound citations → add `status: stale`,
-  `stale_reason`, `stale_date` to the frontmatter instead of acting. Err
-  toward stale-marking over incorrect action.
-- **Scope:** no hint → process everything; a hint that matches nothing →
-  report the miss and exit without widening.
-- **Bootstrap requests** default to the refresh cycle (vocabulary is seeded
-  within Phase 4.5); note in the report that a standalone repo-wide bootstrap
-  was not run.
-- **The report is the sole deliverable** — self-contained, printed in full,
-  with **Applied** and **Recommended** sections (see Output Format).
+Headless means no questions. Without an explicit write scope, report only.
+A scope that matches nothing ends the run. A named folder limits all writes to that folder. Keep ambiguous items unchanged.
+List applied and recommended changes separately. Deletion, including through
+replacement or consolidation, requires explicit permission. Check all
+affected paths before starting a multi-file action.
 
-## CONCEPTS.md bootstrap requests
-
-If invoked specifically to create `CONCEPTS.md` ("build the concept map",
-"set up shared vocabulary"), disambiguate with one blocking question (fall back to a question in chat when the tool is unavailable):
-
-1. **Create CONCEPTS.md** — skip the classification phases. Read
-   `../ce-compound/references/concepts-vocabulary.md` and follow its Seed
-   goal and Scope-of-a-seed (repo-wide) rules: seed the project's core domain
-   nouns from the declared domain model, each meeting the qualifying bar.
-   Write the preamble (Phase 4.5), cluster per the organization rules, run
-   the Discoverability Check, then enter Phase 5 to commit — do not leave the
-   bootstrap uncommitted.
-2. **Run a refresh cycle** — proceed normally; `CONCEPTS.md` is seeded (if
-   absent) and reconciled in Phase 4.5.
-
-## Interaction Principles (interactive mode)
-
-Ask questions one at a time with the platform's blocking question tool (fall back to a question in chat when the tool is unavailable), prefer multiple choice, lead with a
-recommendation and one sentence of rationale, and never ask before you have
-evidence. The goal is a good maintenance decision with the least friction,
-not a checklist march.
+For a direct request to create `CONCEPTS.md`, use the seed rules in
+`../ce-compound/references/concepts-vocabulary.md` and Phase 4.5. Leave
+other files unchanged unless they are included in the request.
 
 ## Refresh Order
 
@@ -85,8 +59,8 @@ Classify each candidate into one of five outcomes:
 3. **Match docs to reality, not the reverse.** When code and doc disagree,
    update the doc. This skill does doc accuracy, not code review — never ask
    whether code changes were "intentional."
-4. **Be decisive, minimize questions.** Clear evidence → act. Interactive:
-   ask only on genuine ambiguity. Headless: stale-mark instead.
+4. **Respect scope.** Apply changes only in Phase 4. Interactive:
+   ask only on genuine ambiguity. Headless runs recommend an action and leave uncertain material unchanged.
 5. **Avoid low-value churn** — no typo-polish or cosmetic edits.
 6. **Update only for meaningful, evidence-backed drift** — paths, module
    names, links, snippets, metadata, clearly stale wording.
@@ -94,14 +68,12 @@ Classify each candidate into one of five outcomes:
    conversation, concrete user-supplied context, a codebase investigation
    that can document the current approach, or strong successor evidence in
    newer docs/PRs/issues.
-8. **Delete when the code is gone — after the two Delete checks in Phase 2.**
+8. **Classify obsolete material using the two Delete checks in Phase 2.**
    Don't default to Keep because the general advice is still "sound."
 9. **Evaluate document-set design, not just accuracy.** Redundant docs drift
    silently — two docs saying the same thing will eventually say different
    things.
-10. **Delete, don't archive.** No `_archived/` directory. Git history
-    preserves every deleted file (`git log --diff-filter=D -- .ai/solutions/`).
-    An archive directory accumulates, pollutes search, and nobody reads it.
+10. Verify that a recoverable copy exists before any authorized deletion.
 
 ## Scope Selection
 
@@ -156,8 +128,7 @@ snippets need more verification than a general principle.
 
 ### Drift Classification: Update vs Replace
 
-Cosmetic drift (references moved, solution unchanged) is **Update** — fix
-directly. Substantive drift (the solution itself changed, the architecture
+Cosmetic drift (references moved, solution unchanged) is **Update**. Substantive drift (the solution itself changed, the architecture
 shifted, the pattern is no longer preferred) is **Replace** — a replacement
 subagent writes the successor in `ce-compound`'s document format from the
 evidence already gathered; the orchestrator never rewrites learnings inline.
@@ -261,7 +232,7 @@ Assign one recommended action per candidate.
     **mixed/unclear** → stale-mark. Citations inform classification, not
     cleanup — cleanup is always mechanical.
 
-  **Auto-delete only when all three hold:** implementation gone (or clearly
+  **Recommend deletion only when all three hold:** implementation gone (or clearly
   superseded / plainly redundant), problem domain gone, and inbound links
   absent or unambiguously decorative.
 
@@ -274,26 +245,14 @@ learnings; Replace when the refreshed learning set supports a different
 synthesis (never invent rules from guesswork); Delete when no longer valid,
 recurring, or distinct.
 
-## Phase 3: Ask for Decisions (interactive only)
+## Phase 3: Resolve decisions
 
-Apply most Updates and Consolidations directly. Ask only when:
-
-- the right action is genuinely ambiguous (Update vs Replace vs Consolidate
-  vs Delete)
-- a Delete does not meet the auto-delete criteria
-- the canonical doc for a Consolidate is not clear-cut
-- a Replace successor is about to be created
-
-Present the evidence (path, 2–4 bullets, recommended action + rationale) and
-ask one question at a time, recommendation first, offering only the plausible
-actions plus "skip for now". For batches, group the obvious Keeps and Updates
-and handle Replace/Delete individually. Never ask about code intent — stay
-in the doc-accuracy lane. Headless: skip this phase entirely; execute
-classifications directly, stale-marking the ambiguous.
-
+Report recommendations and stop before writes for audits. For interactive
+updates, ask about unclear ownership or consequential decisions only.
+Headless runs report unresolved items. Skip any action outside scope.
 ## Phase 4: Execute the Chosen Action
 
-For each candidate, read `references/per-action-flows.md` and follow the
+For each authorized action, read `references/per-action-flows.md` and follow the
 matching section — it holds the per-action criteria, examples, and steps:
 
 - **Keep** — no edit; summarize why it remains trustworthy.
@@ -324,8 +283,7 @@ criteria and organization rules:
   core nouns alongside it (conservative bar for borderline terms), start
   with the standard preamble under `# Concepts` (see the reference and
   ce-compound Phase 2.4), and let term count drive shape.
-- Apply edits silently in every mode; record the outcome in the report's
-  `CONCEPTS.md` line (including "scanned, no qualifying terms").
+- Apply vocabulary edits only when requested. Otherwise report the recommendation.
 
 ## Output Format
 
@@ -354,31 +312,16 @@ recommended. For Consolidate: the canonical doc, what was merged, what was
 deleted. List Keeps under a reviewed-without-edits section.
 
 **Headless report:** split actions into **Applied** (writes that succeeded)
-and **Recommended** (writes that failed — same detail, framed so a human can
+and **Recommended** (actions outside scope or writes that failed — same detail, framed so a human can
 apply them or re-run interactively). All writes failing turns the report
 into a maintenance plan. If `.ai/solutions/_archived/` exists, list its
 files and recommend disposition (restore, delete, or consolidate).
 
-## Phase 5: Commit Changes
+## Phase 5: Delivery
 
-Skip if no files were modified. Check the current branch, other uncommitted
-changes, and recent commit style first. Stage only the files this refresh
-modified.
-
-**Headless defaults:** on main/master — create a branch named for what was
-refreshed (e.g., `.ai/refresh-auth-learnings`), commit, attempt a PR
-(report the branch if PR creation fails); on a feature branch — separate
-commit on the current branch; git failures — include the recommended
-commands in the report and continue.
-
-**Interactive:** offer the options that fit the detected state — on
-main/master: branch + commit + PR (recommended), commit here, or don't
-commit; on a clean feature branch: separate commit here (recommended), new
-branch, or don't commit; on a dirty feature branch: selective-stage commit
-here, or don't commit.
-
-Commit message: summarize what was refreshed (e.g., "update 3 stale
-learnings, consolidate 2 overlapping docs"), matching the repo's conventions.
+Leave changes local unless the request authorizes a commit or publication.
+For authorized delivery use the installed Git workflow, stage only the
+approved changes and respect protected branches. Report any blocked step.
 
 ## Relationship to ce-compound
 
@@ -390,17 +333,6 @@ capture adds a doc, and periodic consolidation keeps the set lean.
 
 ## Discoverability Check
 
-After the refresh report is generated, run the shared check in
-`../ce-compound/references/discoverability-check.md`. Mode-specific
-interaction for this skill: **interactive** — show the proposed change and get
-consent via the blocking question tool before editing; **headless** — do not
-edit instruction files (headless scope is doc maintenance, not project
-config); include a "Discoverability recommendation" line in the report
-instead.
-
-**Commit handling when the check produces edits:** if Phase 5 already
-committed the refresh changes, stage the edited instruction file and amend
-(same branch, not pushed) or create a small follow-up commit (e.g., `docs: add
-.ai/solutions/ discoverability to AGENTS.md`); if Phase 5 pushed, push the
-follow-up too so the open PR includes it. If the user chose "Don't commit" in
-Phase 5, leave the edits unstaged alongside the other uncommitted changes.
+Read `../ce-compound/references/discoverability-check.md` and report
+gaps. Change instructions only on explicit interactive authorization.
+Do not amend or publish a previous commit as a side effect.

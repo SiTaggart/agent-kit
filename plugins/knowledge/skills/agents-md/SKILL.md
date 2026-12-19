@@ -3,103 +3,22 @@ name: agents-md
 description: This skill should be used when the user asks to "create AGENTS.md", "update AGENTS.md", "maintain agent docs", "set up CLAUDE.md", or needs to keep agent instructions concise. Guides discovery of local skills and enforces minimal documentation style.
 ---
 
-# Maintaining AGENTS.md
+# Maintain project guidance
 
-AGENTS.md is the canonical agent-facing documentation. Keep it minimal—agents are capable and don't need hand-holding.
+Read the existing project and personal guidance. Identify the canonical file,
+links and host conventions. Preserve human decisions and unrelated edits.
+Create a link only when requested or required by the project's setup. Keep
+existing host-specific instructions intact.
 
-## File Setup
+Include facts that change the agent's decisions and are hard to infer from
+source. Examples include an unusual test command, a protected directory,
+or the reason a legacy dependency remains. Explain the reason when it limits
+where the rule applies.
 
-1. Create `AGENTS.md` at project root
-2. Create symlink: `ln -s AGENTS.md CLAUDE.md`
+Point to an installed skill only for a workflow that needs explicit routing.
+Leave discovery to the host. Keep procedures in the owning skill, and use
+automated checks for mechanical requirements. Retain important safety
+boundaries even when a tool enforces them.
 
-## Before Writing
-
-Discover local skills to reference:
-
-```bash
-find .claude/skills -name "SKILL.md" 2>/dev/null
-ls plugins/*/skills/*/SKILL.md 2>/dev/null
-```
-
-Read each skill's frontmatter to understand when to reference it.
-
-## Writing Rules
-
-- **Headers + bullets** - No paragraphs
-- **Code blocks** - For commands and templates
-- **Reference, don't duplicate** - Point to skills: "Use `db-migrate` skill. See `.claude/skills/db-migrate/SKILL.md`"
-- **No filler** - No intros, conclusions, or pleasantries
-- **Trust capabilities** - Omit obvious context
-
-## Required Sections
-
-### Package Manager
-
-Which tool and key commands only:
-
-```markdown
-## Package Manager
-
-Use **pnpm**: `pnpm install`, `pnpm dev`, `pnpm test`
-```
-
-### Key Conventions
-
-Project-specific patterns agents must follow. Keep brief.
-
-### Local Skills
-
-Reference each discovered skill:
-
-```markdown
-## Database
-
-Use `db-migrate` skill for schema changes. See `.claude/skills/db-migrate/SKILL.md`
-
-## Testing
-
-Use `write-tests` skill. See `.claude/skills/write-tests/SKILL.md`
-```
-
-## Optional Sections
-
-Add only if truly needed:
-
-- API route patterns (show template, not explanation)
-- CLI commands (table format)
-- File naming conventions
-
-## Anti-Patterns
-
-Omit these:
-
-- "Welcome to..." or "This document explains..."
-- "You should..." or "Remember to..."
-- Content duplicated from skills (reference instead)
-- Obvious instructions ("run tests", "write clean code")
-- Explanations of why (just say what)
-- Long prose paragraphs
-
-## Example Structure
-
-```markdown
-# Agent Instructions
-
-## Package Manager
-
-Use **pnpm**: `pnpm install`, `pnpm dev`
-
-## API Routes
-[Template code block]
-
-## Database
-Use `db-migrate` skill. See `.claude/skills/db-migrate/SKILL.md`
-
-## Testing
-Use `write-tests` skill. See `.claude/skills/write-tests/SKILL.md`
-
-## CLI
-| Command | Description |
-|---------|-------------|
-| `pnpm cli sync` | Sync data |
-```
+For an audit, report proposed changes. For an edit, check the resulting
+diff and verify any referenced paths, commands and links.

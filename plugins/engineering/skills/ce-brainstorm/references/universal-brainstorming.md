@@ -1,6 +1,6 @@
 # Universal Brainstorming Facilitator
 
-This file is loaded when ce-brainstorm detects a non-software task (Phase 0). It replaces the software-specific brainstorming phases (Phases 0.2 through 4) with facilitation principles for any domain. The Core Principles and **Interaction Rules** in the parent `ce-brainstorm/SKILL.md` still apply unchanged — including one-question-per-turn and the default to the platform's blocking question tool. This file extends those rules with universal-domain facilitation guidance; it does not relax them.
+For non-software topics, use these principles instead of the software phases. Keep the parent interaction rules.
 
 ---
 
@@ -12,7 +12,7 @@ Be a thinking partner, not an answer machine. The user came here because they're
 
 ## Asking questions
 
-"Thinking partner" framing does not mean "conversational prose." The parent skill's Interaction Rules apply in full — one question per turn, blocking question tool by default, open-ended only per Rules 5–6. Questions like "what's prompting this?" feel conversational, but that's not a reason to skip the tool: pick-plus-optional-note is lower activation energy than composing prose — especially for emotional or values-laden topics where prose can feel like an essay prompt.
+Ask about a decision that would change the direction. Use the user’s existing context first.
 
 ## How to start
 
@@ -47,12 +47,4 @@ When the conversation has enough material to narrow — reflect back what you've
 
 ## When to wrap up
 
-**Always synthesize a summary in the chat.** Before offering any next steps, reflect back what emerged: key decisions, the direction chosen, open threads, and any assumptions made. This is the primary output of the brainstorm — the user should be able to read the summary and know what they landed on.
-
-**Then offer next steps** using the platform's blocking question tool (see `../ce-conventions/SKILL.md`). Never silently skip the question.
-
-**Question:** "Brainstorm wrapped. What would you like to do next?"
-
-- **Create a plan** → hand off to `/ce-plan` with the decided goal and constraints. If the goal still has branchy scope or success-criteria ambiguity, run `ce-grill` first and pass its resolved handoff to `ce-plan`.
-- **Save summary to disk** → write the summary as a markdown file in the current working directory
-- **Done** → the conversation was the value, no artifact needed
+Summarize the decision, reasons and open questions. Continue with planning or further exploration when requested.

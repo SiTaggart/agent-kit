@@ -22,13 +22,13 @@ Web sources carry meaning in their structure, not just their text. Apply these p
 
 ### Step 1: Preconditions
 
-Both a web-search-capable and a web-fetch-capable tool must be reachable (any shape — built-in, MCP, or CLI; one tool covering both counts). If either is missing, report that web research is unavailable and stop; if the caller provided no topic, report and stop. Extract the core topic and any focus hint from the caller's input, whatever its form.
+Start with the supplied or primary source when it can answer the question. Use available search and retrieval tools. Report any gaps that prevent verification.
 
 Research is iterative. Move through the phases below as the topic demands, adapting effort to what each step reveals — a thin topic may warrant only a few searches and one fetch; a rich one may justify many more. Step 5 covers when to end the research.
 
 ### Step 2: Scoping
 
-Map the space before drilling. Run broad web searches (using whichever search tool Step 1 identified) that cover different angles of the topic — for example, "how do teams solve X today", "what is the state of the art in Y", "alternatives to Z". Use the results to learn the vocabulary, the major players, and the obvious framings.
+Broaden the search when the question needs comparison, sources disagree or important evidence is missing. For a narrow claim, check the source directly.
 
 Do not extract claims from snippets at this stage. The point is orientation, not synthesis.
 

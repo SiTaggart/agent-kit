@@ -1,6 +1,6 @@
 ---
 name: ce-brainstorm
-description: 'Explore requirements and approaches through collaborative dialogue, then write a right-sized requirements document. Use when the user says "let''s brainstorm", "what should we build", or "help me think through X", presents a vague or ambitious feature request, or seems unsure about scope or direction -- even without explicitly asking to brainstorm.'
+description: Explore unresolved product decisions or brainstorm with the user, then capture the agreed requirements. Proceed directly to requested work when scope and acceptance criteria are clear.
 argument-hint: "[feature idea or problem to explore] [output:html]"
 ---
 
@@ -36,17 +36,11 @@ The durable output of this workflow is a **requirements document**. In other wor
 6. **Apply YAGNI to carrying cost, not coding effort** - Prefer the simplest approach that delivers meaningful value. Avoid speculative complexity and hypothetical future-proofing, but low-cost polish or delight is worth including when its ongoing cost is small and easy to maintain.
 7. **Question the frame, not just fill it in** - When the idea builds on an existing system or a prior decision, treat that base as a candidate, not a fixed constraint. If the existing shape is the source of the difficulty, put replacing it on the table and weigh it by resulting complexity, not by how much already exists. A prior decision — even one the user or an earlier session made — can be reopened when evidence says it was wrong. Surface the reframe; do not quietly plan around a base you suspect is broken.
 
-## Interaction Rules
+## Interaction
 
-These rules apply to every brainstorm, including the universal (non-software) flow routed to `references/universal-brainstorming.md`.
-
-1. **Ask one question at a time** - One question per turn, even when sub-questions feel related. Stacking several questions in a single message produces diluted answers; pick the single most useful one and ask it.
-2. **Prefer single-select multiple choice** - Use single-select when choosing one direction, one priority, or one next step.
-3. **Use multi-select rarely and intentionally** - Use it only for compatible sets such as goals, constraints, non-goals, or success criteria that can all coexist. If prioritization matters, follow up by asking which selected item is primary.
-4. **Default to the platform's blocking question tool** (see `../ce-conventions/SKILL.md`) - These tools include a free-text fallback (e.g., "Other" in Claude Code), so options scaffold the answer without confining it — well-chosen options surface dimensions the user may not have separated, and pick-plus-optional-note is lower activation energy than composing prose from scratch. This default holds for opening and elicitation questions too, not only narrowing.
-5. **Use an open-ended question only when the question is genuinely open** - Drop the blocking tool only when (a) the answer is inherently narrative ("walk me through how you got here"), (b) the question is diagnostic or introspective and presented options would unintentionally influence the user's answer (e.g., "what concerns you most?" — a 4-option menu would nudge them toward those axes rather than the ones actually on their mind), or (c) you cannot write 3-4 genuinely distinct, plausibly-correct options that cover the space without padding or strawmen. The test: if you'd be straining to fill the option slots, the question is open — ask it open-ended. Rule 1 still applies: still one question per turn.
-6. **Open-ended questions earn their place only when they're specific enough to elicit a substantive answer** - Apply Rule 5 silently: just ask the question, do not narrate the form choice. The question itself must give the user something concrete to anchor on. Good: *"What's the most concrete thing someone's already done about this — paid for it, built a workaround, quit a tool over it?"* (this is one of Phase 1.2's rigor probes — it earns its open-endedness by naming what counts as an answer). Too thin: *"What's your take?"* (nothing to bite into; user defaults to a one-liner that wastes the open question). Avoid (a) narrating the form choice ("the most useful question I can ask here is..."), (b) framings that imply a short answer ("briefly", "in one sentence"), (c) yes/no traps, and (d) AI-slop warmth wrappers ("take it wherever feels relevant").
-
+Resolve factual questions from the available evidence. Ask one focused
+question when the answer changes scope or product behavior. Offer concrete
+choices for real tradeoffs. Use an open question when discovery matters.
 ## Output Guidance
 
 - **Keep outputs concise** - Prefer short sections, brief bullets, and only enough detail to support the next decision.
@@ -91,7 +85,7 @@ Before proceeding, classify whether this is a software task: **does the task inv
 
 #### 0.2 Assess Whether Brainstorming Is Needed
 
-If requirements are already clear (specific acceptance criteria, referenced existing patterns, exact expected behavior, well-bounded scope): keep the interaction brief. Confirm understanding and present concise next-step options rather than forcing a long brainstorm. Only write a short requirements document when a durable handoff to planning or later review would be valuable. Skip Phases 1.1 and 1.2 entirely — go straight to Phase 1.3 or Phase 2.5, then Phase 3.
+If the requested work is clear, proceed with it. Capture requirements only when requested or when a durable decision needs a handoff.
 
 #### 0.3 Assess Scope
 
@@ -174,10 +168,7 @@ These questions force an explicit product thesis and feed the Scope Boundaries s
 
 Follow the Interaction Rules above.
 
-- Ask what the user is already thinking before offering your own ideas — this surfaces hidden context and prevents fixation on AI-generated framings.
-- Start broad (problem, users, value) then narrow (constraints, exclusions, edge cases).
-- **Probe every scope-appropriate rigor gap from Phase 1.2 open-ended before Phase 2, attachment last.** One probe per gap, interleaved naturally with narrowing moves. Open-ended per Interaction Rule 5(b): a menu signals which kinds of evidence count and lets the user pick rather than produce. If an answer reveals genuine uncertainty, record it as an explicit assumption in the requirements document rather than skipping the probe.
-- Clarify the problem frame, validate assumptions, and ask about success criteria.
+- Use the context already supplied. Ask about unresolved evidence, constraints or goals that could change the result.
 - Make requirements concrete enough that planning will not need to invent behavior.
 - Surface dependencies or prerequisites only when they materially affect scope.
 - Resolve product decisions here; leave technical implementation choices for planning.
@@ -226,16 +217,13 @@ When a doc is warranted, compose it using:
 - `references/brainstorm-sections.md` — section contract (outcomes, hard floor, include-when-material catalog, agency rules, ID conventions).
 - The format-specific rendering reference loaded at Phase 0.0 — how the resolved format presents the sections.
 
-**Write tight.** A section being material is not license to pad it. Hold every kept section to the prose-economy discipline in `references/brainstorm-sections.md`: one idea per sentence, a requirement is intent plus at most one qualifier, defer forks to Outstanding Questions rather than specifying both arms, resolve superseded text in place rather than stacking strata. Before declaring the doc written, run the named test there — could a reader find a contradiction in each section in one pass?
+Save the result at `.ai/brainstorms/YYYY-MM-DD-<topic>-requirements.<md|html>` in the selected format.
 
-Write to `.ai/brainstorms/YYYY-MM-DD-<topic>-requirements.<md|html>` — extension follows `OUTPUT_FORMAT`. Confirm with the absolute path so the reference is clickable.
+#### Vocabulary
 
-#### Vocabulary Capture — after the requirements doc (only if CONCEPTS.md already exists)
-
-**Skip entirely if `CONCEPTS.md` does not exist at repo root** — creation is owned by ce-compound and ce-compound-refresh.
-
-Run this after the approaches, the scope synthesis, and the requirements doc — that is where the canonical term gets chosen or corrected. Scan the dialogue and doc for **resolved** domain terms — terms the conversation actively pinned to a precise local meaning, not terms mentioned in passing or still under discussion. For each: add if missing, refine if new precision surfaced, no action if consistent. Domain entities, named processes, and status concepts with project-specific meaning only — not file paths, class names, or implementation decisions. Follow the format of existing entries; apply edits silently. (If Phase 3 skipped the doc, still run this against the resolved dialogue.)
+If a term was settled and the project has a glossary, recommend any needed
+change. Edit the glossary only within the requested scope.
 
 ### Phase 4: Handoff
 
-Present next-step options and execute the user's selection. Read `references/handoff.md` for the option logic, dispatch instructions, and closing summary format.
+Use [the handoff guidance](references/handoff.md) to deliver the result.

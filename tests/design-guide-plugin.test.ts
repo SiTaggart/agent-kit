@@ -22,7 +22,7 @@ test("design-guide install files point Claude and Codex at one remote http serve
     await readText(path.join(pluginRoot, HARNESSES.codex.manifestPath)),
   );
 
-  expect(claudeManifest.version).toBe("0.1.1");
+  expect(claudeManifest.version).toBe("0.1.2");
   expect(codexManifest.version).toBe(claudeManifest.version);
   expect(claudeManifest.mcpServers).toBe("./.mcp.json");
   expect(codexManifest.mcpServers).toBe("./.mcp.json");
@@ -48,7 +48,7 @@ test("design-guide install files point Claude and Codex at one remote http serve
     );
 
     expect(entries).toHaveLength(1);
-    expect(entries[0].version).toBe("0.1.1");
+    expect(entries[0].version).toBe("0.1.2");
 
     if (adapter.kind === "codex-plugin") {
       expect(entries[0].source).toEqual({ path: "./plugins/design-guide", source: "local" });
@@ -61,7 +61,7 @@ test("design-guide install files point Claude and Codex at one remote http serve
     await readText(path.join(pluginRoot, HARNESSES.cursor.manifestPath)),
   );
 
-  expect(cursorManifest.version).toBe("0.1.1");
+  expect(cursorManifest.version).toBe("0.1.2");
   expect(cursorManifest.mcpServers).toBe("./mcp.json");
   const cursorMcp = JSON.parse(await readText(path.join(pluginRoot, cursorManifest.mcpServers)));
   expect(cursorMcp.mcpServers["design-guide"].url).toBe(serverUrl);
@@ -71,7 +71,7 @@ test("design-guide install files point Claude and Codex at one remote http serve
     await readText(path.join(pluginRoot, HARNESSES.antigravity.manifestPath)),
   );
 
-  expect(antigravityManifest.version).toBe("0.1.1");
+  expect(antigravityManifest.version).toBe("0.1.2");
   expect(antigravityManifest.mcpServers).toBeUndefined();
   const antigravityMcp = JSON.parse(await readText(path.join(pluginRoot, "mcp_config.json")));
   expect(antigravityMcp).toEqual({
@@ -99,7 +99,7 @@ test("design-guide install files point Claude and Codex at one remote http serve
   expect(skill).toContain("Paste points to the ARIA APG");
   expect(skill).toContain("A later turn searches again and cites only that turn's hits.");
   expect(skill).toContain("a fact that comes only from model memory");
-  expect(skill.replaceAll("Do not web-search for more sources.", "")).not.toContain("web-search");
+  expect(skill).toContain("label external findings separately");
 
   const readme = await readText(path.join(pluginRoot, "README.md"));
   expect(readme).toContain(

@@ -31,7 +31,4 @@ When the interview is done, return a compact handoff:
 
 Do not write the implementation plan here. Route on the verdict:
 
-- **Ready: yes.** When the caller asked to continue the loop, invoke `ce-plan` directly with the recommended input. When standalone, offer the choice via the platform's blocking question tool (see `../ce-conventions/SKILL.md`) and fire the selection.
-- **Ready: no.** Return to the remaining blocker rather than forcing planning.
-
-Always leave a `Done for now` path that ends the turn without planning.
+If ready, pass the input to `ce-plan` when requested. Otherwise deliver the verdict or resolve the remaining blocker.

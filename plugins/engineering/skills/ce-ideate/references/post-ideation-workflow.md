@@ -1,6 +1,6 @@
 # Post-Ideation Workflow
 
-Read this file after Phase 2 ideation agents return and their outputs are merged and deduped. It carries the critique rubric, artifact contract, and wrap-up menu for all modes.
+Use this after merging and deduplicating candidates.
 
 ## Phase 3: Adversarial Filtering
 
@@ -20,7 +20,7 @@ Present each survivor: title, description, axis (when axes exist), basis (tagged
 
 ## Phase 5: Persistence (Opt-In)
 
-The terminal review loop is a complete ideation cycle — persistence triggers only when the user chooses Brainstorm or Save in Phase 6 (which need a durable record first) or asks directly. Honor explicit path overrides.
+Save a durable record only on request. Honor explicit path overrides.
 
 Save to `.ai/ideation/YYYY-MM-DD-<topic>-ideation.md` (`-open-ideation` when no focus), creating the directory if needed. When resuming, update the existing file in place and preserve explored markers. Structure:
 
@@ -54,13 +54,7 @@ mode: <repo-grounded | elsewhere-software | elsewhere-non-software>
 
 ## Phase 6: Refine or Hand Off
 
-Ask what should happen next with the platform's blocking question tool (see `../ce-conventions/SKILL.md`). Offer three options:
-
-1. **Refine the ideation in conversation (or stop here — no save)** — add ideas (return to Phase 2), re-evaluate or raise the bar (return to Phase 3), or dig deeper on one idea. No file or network side effects; ending the conversation here is a valid no-save exit.
-2. **Brainstorm a selected idea** — write the durable record via Phase 5, mark the chosen idea `Explored`, then load `ce-brainstorm` with it as the seed. In repo mode, never skip brainstorming and go straight to `ce-plan`. In elsewhere modes, ideation is a legitimate terminal state and brainstorm develops the idea further rather than starting an implementation chain.
-3. **Save and end** — persist via Phase 5, then end. Offer to commit only the ideation doc (no branch, no push); leave uncommitted if declined.
-
-Leave `<scratch-dir>` in place on completion — checkpoints are cheap, session-scoped artifacts later invocations can find.
+Deliver the ranked ideas. Save via Phase 5 only on request. When asked to explore a selected idea, pass its constraints to `ce-brainstorm`.
 
 ## Quality Bar
 

@@ -13,11 +13,11 @@ argument-hint: "[feature, focus area, or constraint]"
 - `ce-brainstorm` answers: "What exactly should one chosen idea mean?"
 - `ce-plan` answers: "How should it be built?"
 
-This workflow produces a ranked ideation artifact in `.ai/ideation/`. It does **not** produce requirements, plans, or code.
+Return ranked ideas. Save to `.ai/ideation/` only when requested. Keep requirements, planning and implementation separate.
 
 ## Interaction Method
 
-Use the platform's blocking question tool (see `../ce-conventions/SKILL.md`). Ask one question at a time; prefer concise single-select choices when natural options exist.
+Ask focused questions when a material choice remains. Use the host question tool or chat.
 
 ## Focus Hint
 
@@ -77,21 +77,21 @@ Infer the focus context (concept, path, constraint, or open-ended) and any volum
 
 #### 0.6 Cost Notice
 
-Before dispatching, state the agent count and skip phrases in one informational line (no acknowledgment needed), computed from the actual dispatch decision.
+Use a direct pass for small requests. For broader work, use independent agents only when they add distinct perspectives.
 
 ### Phase 1: Mode-Aware Grounding
 
 Set up per-run scratch once: `SCRATCH_DIR="/tmp/compound-engineering/ce-ideate/<run-id>"` (8-hex run-id; use `/tmp`, not `$TMPDIR`, so artifacts stay findable across sessions), `mkdir -p` it, and use the echoed absolute path for checkpoints. Leave it in place at the end of the run.
 
-Run grounding sub-agents in parallel in the foreground; `learnings-researcher` and `web-researcher` are skills the sub-agent loads (or reads as SKILL.md files by absolute path when sub-agents cannot load skills; see `../ce-conventions/SKILL.md` §Sub-agent dispatch). Failures never block: warn ("... unavailable: {reason}. Proceeding.") and continue.
+Gather the evidence needed for the decision. Use independent read-only researchers for large or distinct questions when useful. Report material gaps.
 
-**Repo mode:** (1) a quick context scan by a cheap general-purpose sub-agent — read AGENTS.md/CLAUDE.md/README.md and STRATEGY.md when present, discover top-level layout, return a concise summary of project shape, patterns, pain points, leverage points, and strategy tracks. When the focus hint names root-level `*.md` files, the scan reads those fully and returns them under `User-named references` (Phase 2 treats them as constraint); other root-level markdown gets one-line gists under `Additional context` (background). Keep the scan shallow otherwise. (2) `learnings-researcher` with a brief focus summary. (3) `web-researcher` (below). (4) Issue intelligence, only when tracker intent fired and the repository provides an issue-intelligence persona or tool — on error or fewer than 5 issues, note it and fall back to default frames.
+**Repo mode:** (1) a quick context scan by the agent — read AGENTS.md/CLAUDE.md/README.md and STRATEGY.md when present, discover top-level layout, return a concise summary of project shape, patterns, pain points, leverage points, and strategy tracks. When the focus hint names root-level `*.md` files, the scan reads those fully and returns them under `User-named references` (Phase 2 treats them as constraint); other root-level markdown gets one-line gists under `Additional context` (background). Keep the scan shallow otherwise. (2) `learnings-researcher` with a brief focus summary. (3) optional `web-researcher` (below). (4) Issue intelligence, only when tracker intent fired and the repository provides an issue-intelligence persona or tool — on error or fewer than 5 issues, note it and fall back to default frames.
 
-**Elsewhere modes:** (1) user-context synthesis by a cheap sub-agent — structure the user-supplied context to mirror the codebase-scan shape (topic shape, stated constraints, named pain points, opportunity hooks) so Phase 2 stays agnostic to grounding source. (2) `learnings-researcher` (elsewhere-software only). (3) `web-researcher`.
+**Elsewhere modes:** (1) user-context synthesis from the request — structure the user-supplied context to mirror the codebase-scan shape (topic shape, stated constraints, named pain points, opportunity hooks) so Phase 2 stays agnostic to grounding source. (2) `learnings-researcher` (elsewhere-software only). (3) optional `web-researcher`.
 
-**Web research** is always-on in every mode; honor skip phrases ("no external research") and note the skip. If web research already ran this session for this topic or repo, reuse it instead of re-dispatching and note "(reused from earlier dispatch)". Pass the focus hint, a one-sentence context summary, and the mode — no codebase content.
-
-**Slack context** is opt-in in every mode — never auto-dispatch. When Slack tools exist but the user didn't ask, mention availability; when asked but unreachable, surface the install hint.
+Use `web-researcher` when requested or when external evidence could change
+the ideas. Respect offline requests. Reuse relevant current evidence and keep
+private code out of queries. Use Slack only on explicit request.
 
 Consolidate results into a short grounding summary with sections (omit empty ones): Codebase/Topic context, User-named references, Additional context, Past learnings, Issue intelligence, External context, Slack context.
 
@@ -105,7 +105,7 @@ Axes must be orthogonal (one idea falls on one axis), derived from the grounding
 
 ### Phase 2: Divergent Ideation
 
-Generate the full candidate list before critiquing any idea. Dispatch parallel ideation sub-agents on the inherited model (creative ideation needs the orchestrator's reasoning level; do not override the sub-agent's permission mode). Six sub-agents by default; four when issue-tracker intent fired AND issue intelligence returned usable themes. Each generates ~6-8 ideas; volume overrides adjust per-agent targets or survivor counts.
+Generate candidates before critiquing them. When delegating, divide independent perspectives among available agents. Otherwise use the relevant frames directly.
 
 Give each sub-agent: the grounding summary, the focus hint, the volume target, the axis list when one exists, and an instruction to generate raw candidates only — the first few ideas tend to be obvious, push past them.
 
@@ -128,6 +128,6 @@ Assign each sub-agent a different frame as a **starting bias, not a constraint**
 
 **Generation rules:** bias toward the basis type the frame naturally produces without excluding others; apply the meeting-test floor unless tactical scope waived it; stay within the subject's identity (expansions and pivots are fair game with basis; subject-replacement is out regardless); honor the asked scope — when the focus names a slice, ideate at full ambition *within* it rather than widening the surface.
 
-After sub-agents return: merge and dedupe; synthesize cross-cutting combinations (3-5 additions in specified mode); when axes exist, check per-axis coverage and dispatch at most 2 recovery sub-agents (~3-5 ideas each) for empty axes, noting unrecovered gaps in the rejection summary; weight toward the focus without excluding stronger adjacent ideas. Then write `<scratch-dir>/raw-candidates.md` with the full attributed candidate list (best-effort checkpoint — warn and proceed on failure).
+Deduplicate candidates, check coverage and note meaningful gaps. Save the working list to `<scratch-dir>/raw-candidates.md` when a checkpoint will help.
 
-Then load `references/post-ideation-workflow.md` — it carries the critique rubric, artifact contract, and wrap-up menu for both modes (universal-ideation delegates persistence here). Do not load it before dispatch completes.
+Then load `references/post-ideation-workflow.md` for critique, persistence and handoff.

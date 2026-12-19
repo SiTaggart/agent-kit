@@ -20,4 +20,4 @@ Use SKILL.md Phase 2 as written — same six frames read domain-agnostically, sa
 
 ## Convergence and wrap-up
 
-Follow `references/post-ideation-workflow.md` for critique, scoring, presentation, persistence, and the three-option menu. One delta: **Brainstorm a selected idea** is not the first step of an implementation chain — there is no `ce-plan`/`ce-work` after; `ce-brainstorm` in universal mode develops the idea (a name into a brand brief, a plot into an outline, a decision into a weighed framework) and ends there.
+Follow `references/post-ideation-workflow.md` for critique and delivery. Continue with a selected idea only on request.

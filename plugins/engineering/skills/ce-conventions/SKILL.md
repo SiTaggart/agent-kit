@@ -53,23 +53,15 @@ follows:
   path to the sub-agent. The parent reads a persona itself only when running
   it inline.
 
-## Blocking questions
+## Questions and completion
 
-Use the platform's blocking question tool: `AskUserQuestion` in Claude Code
-(load it via `ToolSearch` first if its schema isn't loaded), `request_user_input`
-in Codex, `ask_user` in Gemini and Pi (Pi requires the `pi-ask-user` extension).
-Fall back to numbered options in chat only when no blocking tool exists or the
-call errors — not because a schema load is required. Never silently skip a
-required question, and act on the selection rather than just announcing it.
+Use the host's question tool or ask in chat when a missing answer changes
+the result. Explain the choice and wait before taking dependent actions.
+Honor decisions already made. In unattended runs report unresolved decisions.
 
-## Next-step menus
-
-After finishing, recommend the natural next skill for what the work proved and
-offer to run it. Always include a "Done for now" option. Route by judgment:
-never offer shipping routes while behavior is unproven, and never offer
-commit/checkout routes for targets reviewed remotely. Skip the menu entirely
-when invoked as a sub-step from another skill — return results to the caller.
-`ce-plan` completes on delivery of the plan and does not require this menu.
+Deliver the requested outcome. Continue through steps already authorized.
+Return evidence and gaps to the caller when invoked as a sub-step.
+A recommendation does not authorize another workflow.
 
 ## Output-mode resolution (document-producing skills)
 

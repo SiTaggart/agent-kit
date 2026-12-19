@@ -15,7 +15,7 @@ Leave `k` unset for a broad best-practice question. Pass a small `k` only when t
 
 Read each hit. Keep only hits that answer the question. You may judge a hit by its passage or by opening that hit's own `url`. A `score` only ranks the list. Prefer a guidance page over a props table, an API table, or a token table.
 
-Cite only the `source` and `url` of hits you kept from `search_design_guidance` in this turn. A later turn searches again and cites only that turn's hits. You may say that the passage names outside material, such as "Paste points to the ARIA APG". The citation is still that hit's `source` and `url`. Do not web-search for more sources. Do not cite a url the tool did not return. Do not present outside material, or a fact that comes only from model memory, as grounded guidance.
+Cite only the `source` and `url` of hits you kept from `search_design_guidance` in this turn. A later turn searches again and cites only that turn's hits. You may say that the passage names outside material, such as "Paste points to the ARIA APG". The citation is still that hit's `source` and `url`. Keep indexed answers within the retrieved material. If the user requests wider research, label external findings separately. Do not cite a url the tool did not return. Do not present outside material, or a fact that comes only from model memory, as grounded guidance.
 
 If no hits are left, say that there is no grounded guidance in the indexed design systems. Leave near-misses out of the answer.
 

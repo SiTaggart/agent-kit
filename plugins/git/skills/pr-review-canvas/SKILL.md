@@ -106,46 +106,16 @@ Read [styles.css](styles.css) and [renderer.js](renderer.js) from this skill dir
 **Rendering diffs -- use `data-diff` attributes with auto-discovery.**
 Put `<div data-diff="KEY"></div>` placeholders in your body HTML wherever you want a diff rendered. The renderer finds them automatically after DOM load and fills them from the `<script id="pr-diffs-json" type="application/json">` element in `template.html`.
 
-**CRITICAL: Patch strings can contain `</script>` in addition to newlines, backslashes, and quotes.** Even `json.dumps(...)` is not enough if you paste raw output into executable `<script>` because HTML parsing can terminate the tag early. Never manually embed patch strings in JS/JSON. Instead, use this safe approach:
+Keep raw patches in JSON. Escape any PR text included in the HTML body. Create a private working directory `WORK` before saving files.
 
 1. During the fetch step, save patches to one JSON file using exact filenames as keys. `--slurp` wraps all paginated pages so Python reads a single JSON document, and exact paths avoid collisions like `foo-bar.ts` vs `foo_bar.ts`:
 ```bash
 gh api repos/{owner}/{repo}/pulls/{number}/files --paginate --slurp \
   | jq 'flatten | map({key: .filename, value: (.patch // "")}) | from_entries' \
-  > /tmp/pr-patches-{number}.json
+  > "$WORK/patches.json"
 ```
 
-2. During assembly, use Python to safely inject the JSON into `template.html`. Set `SKILL_DIR` to the absolute directory that contains this `SKILL.md`; do not rely on the current working directory:
-```bash
-SKILL_DIR="/absolute/path/to/skills/pr-review-canvas" PR_NUMBER="{number}" python3 <<'PY'
-import json
-import os
-from pathlib import Path
-
-number = os.environ["PR_NUMBER"]
-skill_dir = Path(os.environ["SKILL_DIR"])
-
-patches = json.loads(Path(f'/tmp/pr-patches-{number}.json').read_text())
-html = Path(f'/tmp/pr-review-{number}-body.html').read_text()
-css = (skill_dir / 'styles.css').read_text()
-js = (skill_dir / 'renderer.js').read_text()
-tmpl = (skill_dir / 'template.html').read_text()
-
-# Prevent literal </script> from terminating HTML script tags early.
-safe_json = json.dumps(patches).replace('<', '\\u003c').replace('>', '\\u003e').replace('&', '\\u0026')
-
-out = (
-  tmpl.replace('/* INJECT_CSS */', css)
-      .replace('/* INJECT_JS */', js)
-      .replace('<!-- INJECT_BODY -->', html)
-      .replace('{"__PR_DIFFS_PLACEHOLDER__":true}', safe_json)
-)
-
-Path(f'/tmp/pr-review-{number}.html').write_text(out)
-PY
-```
-
-This guarantees valid JSON and script-safe HTML embedding. The agent writes body HTML to a temp file, then Python assembles everything safely.
+2. Use the bundled assembler in step 4. It encodes patch text for script embedding.
 
 The diff data keys are exact file paths and should match escaped `data-diff` attribute values in the HTML:
 ```html
@@ -156,18 +126,16 @@ Since renderer.js loads in `<head>`, you can also call `renderDiff(target, lines
 
 **You're not limited to these.** Add your own inline `<style>` blocks, `<script>` blocks, SVGs, diagrams, or anything else. The prebuilt pieces save time but don't constrain you.
 
-### 4. Assemble and serve
+### 4. Assemble and preview
 
-1. Write your body HTML (everything that goes inside `<body>`) to `/tmp/pr-review-{number}-body.html`
-2. Save patches to `/tmp/pr-patches-{number}.json` using the `jq` command from step 3 above
-3. Run the Python assembly script from step 3 above (reads styles.css, renderer.js, template.html from this skill directory, injects body + patches safely, writes final HTML)
-4. Start a local server on a fixed port:
-   ```bash
-   cd /tmp && python3 -m http.server 8432 --bind 127.0.0.1
-   ```
-   Run this backgrounded, then navigate the in-app browser to `http://127.0.0.1:8432/pr-review-{number}.html`.
+Set `SKILL_DIR` to the installed skill directory. Save the body as `$WORK/body.html`.
 
-   **Why a fixed port and `cd /tmp`:** Background shells have no TTY, so Python buffers its startup message ("Serving HTTP on...") indefinitely — using port 0 means you can never read which port was chosen. And `--directory /tmp` works but `cd /tmp` is more robust across Python versions. If port 8432 is taken, try 8433, 8434, etc.
+```bash
+python3 "$SKILL_DIR/assemble.py" "$WORK/body.html" "$WORK/patches.json" "$WORK/review.html"
+```
+
+Open the resulting file with the host's HTML preview. If a server is
+required, serve only a dedicated output directory on loopback.
 
 ### Diff features (handled automatically by renderer.js)
 

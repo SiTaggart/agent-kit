@@ -2,3 +2,5 @@ interface:
   display_name: "Council"
   short_description: "Five-advisor decision pressure testing"
   default_prompt: "Use $ce-council to pressure-test this decision."
+policy:
+  allow_implicit_invocation: false

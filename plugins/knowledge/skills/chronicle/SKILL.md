@@ -1,14 +1,11 @@
 ---
 name: chronicle
-description: |
-  Allows you to view the user's screen as well as several hours of history. Use when the user makes a reference to their recent work, for which it'd be helpful to see the screen. This skill MUST be used whenever you need to resolve ambiguity in a user request, where the user hasn't specified enough context to do the task. Examples include disambiguating the specific user/app/document/error the user is referring to.
-  
-  You must also use this skill if the user asks about any question regarding Chronicle or asks what you can see from the screen.
+description: Answer questions about Chronicle or use relevant recent screen context when the user refers to visible or previously viewed work. Ambiguity alone is insufficient reason to read screen history.
 ---
 
 # Chronicle
 
-This skill allows you to view the user's screen. This skill is enabled because the user has enabled the Codex screen recording (Chronicle) feature, which records a rolling buffer of the past several hours of work to `$TMPDIR/chronicle/screen_recording`.
+Use only the relevant time interval and application after checking availability.
 
 ## Preconditions
 

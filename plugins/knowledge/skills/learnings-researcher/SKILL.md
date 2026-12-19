@@ -20,8 +20,7 @@ and to distill findings in the project's actual terminology. If absent, skip.
 
 ## Search strategy: grep frontmatter before reading anything
 
-The directory may hold hundreds of docs. Never read files wholesale — filter
-down with content search first:
+Read a single known note directly. For a collection, narrow the candidates before reading full files.
 
 1. **Extract keywords from the caller's input.** Callers may pass a
    `<work-context>` block (Activity / Concepts / Decisions / Domains) or
