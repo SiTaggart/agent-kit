@@ -92,6 +92,7 @@ fi
 
 status=0
 result=$(run_with_timeout) || status=$?
+printf '%s\n' "$result"
 printf '%s' "$result" | python3 -c '
 import json
 import sys
@@ -108,4 +109,3 @@ with open(sys.argv[1], "a", encoding="utf-8") as log:
     log.write(json.dumps(record, allow_nan=False) + "\n")
 sys.exit(status)
 ' "$MEASURE_LOG" "$status"
-printf '%s\n' "$result"

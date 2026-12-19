@@ -56,7 +56,7 @@ Review the artifact itself against the documentation writing standard in the
 active `AGENTS.md`. If it does not define one, use ASD-STE100 Simplified
 Technical English.
 
-- apply trivial-safe wording corrections directly
+- propose wording corrections unless the user asks for edits
 - report corrections that could change meaning or product intent as proposed
   fixes
 - ignore personal style preferences that the selected standard does not require
