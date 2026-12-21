@@ -51,14 +51,14 @@ No role uses `max` reasoning. If you pick Grok in `setup-pstack`, it always uses
 
 | Role | Model | Effort |
 |---|---|---|
-| feature, refactoring, bug-fix, judgment | Claude Opus 5.5 | xhigh |
+| feature, refactoring, bug-fix, judgment | Claude Opus 5.6 | xhigh |
 | perf-issue | Gemini 4 Neon | xhigh |
 | hillclimb, hardest tasks | GPT-6.3 Astra | xhigh |
-| how explainer, why synthesizer, swarm workers (including verification) | Claude Opus 5.5 | high |
+| how explainer, why synthesizer, swarm workers (including verification) | Claude Opus 5.6 | high |
 | reflect tooling, reflect judgment, divergent, synthesizer | GPT-6.3 Astra | high |
 | prose, how explorer, why investigators | Gemini 4 Neon | high |
 | arena runners, architect runners, interrogate reviewers | Fable 5.2, GPT-6.3 Astra, Gemini 4 Neon | high, high, xhigh |
-| arena cross-judge pool (first eligible provider) | GPT-6.3 Astra, Opus 5.5, Gemini 4 Neon | high, high, xhigh |
+| arena cross-judge pool (first eligible provider) | GPT-6.3 Astra, Opus 5.6, Gemini 4 Neon | high, high, xhigh |
 
 `setup-pstack` reads the live T3 model catalog and writes your changes to `~/.agents/p3stack-models.json`.
 
