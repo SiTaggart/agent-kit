@@ -57,7 +57,6 @@ not grant permission to install plugins or perform side effects.
 
 - [ask-chatgpt-pro](skills/ask-chatgpt-pro/SKILL.md)
 - [ays](skills/ays/SKILL.md)
-- [bro](skills/bro/SKILL.md)
 - [ce-brainstorm](skills/ce-brainstorm/SKILL.md)
 - [ce-conventions](skills/ce-conventions/SKILL.md)
 - [ce-council](skills/ce-council/SKILL.md)

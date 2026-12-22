@@ -2,8 +2,13 @@
 
 Use `t3_thread_launch` in the target project. Set `workspaceStrategy.type`
 to `worktree` and `workspaceStrategy.branch` to the exact Linear branch.
-Use the requested base, the dependency branch for stacked work, or the
-project default for independent work. Omit `modelSelection` and effort overrides.
+Use the requested base when there is one. For independent work, use
+`origin/<default branch>` with `startFromOrigin: true`. For stacked work, use the
+dependency branch with `startFromOrigin: false`. Omit `modelSelection` and effort
+overrides.
+
+Put the controller and its issue threads in one group with `t3_thread_group`.
+Reuse the controller's group when it has one.
 
 For new threads, replacements and retries, send the filled template as
 plain text in `message`. Keep the command on the first line. Codex needs

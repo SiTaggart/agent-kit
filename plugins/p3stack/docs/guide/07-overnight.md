@@ -60,7 +60,7 @@ One change, one check, one log row, every iteration. Changes that didn't help ge
 
 ## The morning audit
 
-[`$show-me-your-work`](../../skills/show-me-your-work/SKILL.md) is what makes the run reviewable. Each row records the time, phase, decision, reason, an evidence pointer, and the result, in a TSV at `decisions.tsv` (or `.audit/<task-slug>.tsv` when several runs share a directory). It stays local by default. Commit it when the work is ambitious enough that a reviewer needs the trail to trust the result.
+[`$show-me-your-work`](../../skills/show-me-your-work/SKILL.md) is what makes the run reviewable. Each row records the time, phase, decision, reason, an evidence pointer, and the result, in a TSV at `.ai/decisions/<task>.tsv`. It stays local by default. Commit it when the work is ambitious enough that a reviewer needs the trail to trust the result.
 
 When you're back, ask for the run in review form:
 
@@ -82,10 +82,10 @@ The contract above drives one task to one finish condition. Some nights hold mor
 $poteto-mode full autopilot on this queue. each item is independent. i want them merge-ready by morning.
 ```
 
-[Autopilot-stack](../../skills/poteto-mode/playbooks/autopilot-stack.md) is Autopilot-full without the merge. You wake up to verified PRs, each with its verdict, and you review and land them yourself. A PR stacks only on a PR it builds on. Pick it over Autopilot-full when you want your own eyes on the work before anything merges:
+[Autopilot-stack](../../skills/poteto-mode/playbooks/autopilot-stack.md) is Autopilot-full for changes that build on each other. You merge in both. Autopilot-full keeps every PR independent and off trunk. Autopilot-stack bases a PR on another PR when it builds on it, and stops once each PR is verified and green. Pick it when the order of the changes matters:
 
 ```text
-$poteto-mode autopilot these five changes, but don't merge. i'll land them in the morning.
+$poteto-mode autopilot these five changes as a stack. i'll land them in order in the morning.
 ```
 
 A whole program, such as a migration across many packages, has no playbook of its own. `$poteto-mode` routes large or cross-cutting work to [`$figure-it-out`](../../skills/figure-it-out/SKILL.md), which designs one rigorous run for it:
@@ -96,7 +96,7 @@ $poteto-mode migrate every package to the new store. own it until each one is co
 
 ## Run many projects in parallel
 
-Upstream runs each body of work in a Cursor Project. In P3Stack, a standing T3 coordinator thread fills that role. The coordinator doesn't write code. It directs delegates through `delegate_task`, and launches each long lane that owns a branch as its own T3 thread in its own worktree. Start your prompts to the coordinator with `$poteto-mode`, and the delegates it starts follow the playbooks. Each delegate reads [`worker.md`](../../skills/poteto-mode/worker.md) first, so it holds to the kickoff's bar, decides reversible calls instead of asking, and opens PRs ready for review. The work runs on your machine, so it stops when T3 Code stops.
+Upstream runs each body of work in a Cursor Project. In P3Stack, a standing T3 coordinator thread fills that role. The coordinator doesn't write code. It directs delegates through `delegate_task`, and launches each parallel writer as its own T3 thread in its own worktree, in one group. Start your prompts to the coordinator with `$poteto-mode`, and the delegates it starts follow the playbooks. Each delegate reads [`worker.md`](../../skills/poteto-mode/worker.md) first, so it holds to the kickoff's bar, decides reversible calls instead of asking, and opens PRs ready for review. The work runs on your machine, so it stops when T3 Code stops.
 
 A few habits help:
 

@@ -5,7 +5,8 @@ Codex, or Antigravity thread inside T3 Code. Delegates run on any provider that
 T3 exposes.
 
 Read this file in full before a P3Stack workflow. It overrides upstream host
-assumptions. User, system, developer, and repository instructions keep priority.
+assumptions. When a skill, playbook, or guide page disagrees with this file about
+hosts, tools, models, waiting, or file locations, use this file. User, system, developer, and repository instructions keep priority.
 The skills say "PStack". In this plugin, that name means P3Stack.
 
 ## Scope and permissions
@@ -18,6 +19,11 @@ The skills say "PStack". In this plugin, that name means P3Stack.
 - Never merge, enable auto-merge, or use a merge queue. Upstream "ship", "land",
   and "full autopilot" steps end at verified work that the user merges. Report
   merge-ready and merged as different states.
+- Keep history linear. Never create a merge commit. Never merge the base branch
+  into a PR branch, and do not use a forge action that does so. Update a branch
+  with a rebase and `git push --force-with-lease`. Babysit still reports a
+  conflict and stops. Rebase when the user approves it. A merge command that you
+  give the user uses the squash form.
 - Preserve user edits and worktrees. Age, cleanliness, branch status, and audit
   buckets do not authorize deletion. Cleanup needs authorization for each path.
 - Do not edit an installed plugin cache to keep a lesson. Edit the source when
@@ -69,19 +75,22 @@ get read-only briefs.
 
 ## Tool map
 
+Playbooks use different names for a helper, such as "subagent", "native subagent",
+and "owner". This table and the delegation rules decide which tool starts it.
+
 | Upstream mechanism | T3 Code mechanism |
 |---|---|
 | Task subagent, `spawn_agent`, `Agent` | `delegate_task` with the resolved role as `target` |
 | Background subagent, poll, wait | `mode: "async"`. End the turn. T3 wakes this thread when the child finishes. Use `task_status` only when this turn needs the result. |
 | Stop a subagent | `task_cancel` |
-| Resume or follow-up round | A new `delegate_task` call with the original brief, prior findings, responses, and open objections. Do not use `t3_thread_send` on a `childThreadId`. |
-| Cloud agent, own branch, own worktree | `t3_thread_launch` with `workspaceStrategy` |
+| Resume or follow-up round | A new `delegate_task` call with the original brief, prior findings, responses, and open objections. Do not use `t3_thread_send` on a `childThreadId`. A writer thread is different. See "Writers" below. |
+| Cloud agent, PR owner, parallel writer, own branch, own worktree | A grouped `t3_thread_launch` thread. See "Writers" below. |
 | Cursor Project tracker and Project store | Notes the coordinator keeps under `.ai/` in the consuming repository |
-| `/loop`, poll loops, CI watchers | `watch_pull_request`. End the turn. T3 wakes this thread on checks, comments, or conflicts. |
+| `/loop`, poll loops, CI watchers, watcher subagents | `watch_pull_request`. End the turn. T3 wakes this thread on checks, comments, or conflicts. |
 | Recurring run, heartbeat | `schedule_task` with a structured `schedule` object |
 | PR and stack bookkeeping | `link_pull_request` for every PR and every stack layer. `list_thread_pull_requests` to read them back. |
 | Transcript mining, session history | `t3_thread_search`, `t3_thread_list`, `t3_thread_read` |
-| Questions in another thread | `t3_pending_request_list`, `t3_pending_request_read`, `t3_pending_request_respond` |
+| Questions in another thread | `t3_pending_request` with `action` set to `list`, `read`, or `respond` |
 | `control-ui`, browser proof | `preview_*` tools. Use `preview_recording_start` and `preview_recording_stop` for video evidence. |
 | Simulator proof | `device_*` tools |
 
@@ -108,31 +117,46 @@ Ask the user with the host's question tool. Plain chat is the fallback.
 - **Permissions.** Leave `runtimeMode` and `interactionMode` to inherit. Do not
   raise permissions to make a workflow run. A runtime mode is not a sandbox.
   Write "read-only" in the brief when the delegate must not write.
-- **Writers.** A delegate runs in the coordinator's checkout. Two writers must
-  never share a checkout.
-  - For parallel writers in one workflow, such as arena candidates or swarm
-    slices, give each writer its own worktree. Use
-    `git worktree add --detach <unique absolute path> <base ref>`, or `-b` with a
-    branch name that is unique to the writer. The brief gives that path, says to
-    run every command from it, and says "Do not write under
-    `<coordinator checkout>`." The T3 thread binding does not change. This is
-    expected.
+- **Writers.** Two writers must never share a checkout. `delegate_task` is for
+  read-only work and for one writer at a time in the coordinator's checkout.
+  - **One thread per worktree.** Give each helper that needs its own checkout its
+    own top-level T3 thread on a new worktree, so the user can open and follow
+    each one. This applies to arena candidates, `interrogate` adversaries, swarm
+    workers that write, and PR owners. Use `t3_thread_launch`. Do not use `delegate_task` with
+    `isolation: "worktree"`, and do not run `git worktree add`, because both hide
+    the work from the thread list. When the user starts a workflow that needs
+    parallel writers, that is the request for these threads.
+  - **Launch.** Send `workspaceStrategy` as
+    `{"type":"worktree","baseRef":...,"branch":...,"startFromOrigin":...}` with a
+    branch name that is unique to the writer. Independent PRs start from
+    `origin/<default branch>` with `startFromOrigin: true`. If there is no remote,
+    use the local default branch and `false`. Stacked work, and work that needs
+    the coordinator's commits, starts from that local branch with
+    `startFromOrigin: false`. T3 does not copy uncommitted changes. Commit
+    them first when commits are authorized. Otherwise save them, with new files,
+    as a patch under `.ai/`, and tell the thread to apply that absolute path first.
+  - **Role and brief.** Send the resolved role as `modelSelection`, with
+    `instanceId` set to the role's `providerInstanceId`, plus `model` and
+    `options`. Without it, the thread runs on the coordinator's model. Put the
+    brief in `message`. Set `title` to the role and the slice, and set
+    `clientRequestId` as for a delegate. Check `t3_thread_list` before you retry a
+    launch that failed.
+  - **Group.** Put the coordinator and its writer threads in one group with
+    `t3_thread_group`. If `t3_thread_list` shows that the coordinator has a group,
+    reuse that group's `id`, `name`, and `icon`. Otherwise use a new UUID and a
+    short name for the task. A failed group call does not stop the work. Report it.
+  - **Follow.** Set `notifyOnCompletion: true` and end the turn. T3 wakes this
+    thread once, when the first run ends. That wake is best effort, so check each
+    thread with `t3_thread_wait` or `t3_thread_read` before you use its result.
+    Stop a thread with `t3_thread_interrupt`. For a fix round, use
+    `t3_thread_send` with `freshContext: true` and the full brief. The new agent
+    keeps the same thread, branch, and worktree.
+  - **Limits.** A launch needs a full-access or default coordinator. If the
+    coordinator does not have that, tell the user. Do not raise permissions. All
+    threads share this machine. Do not claim VM or credential isolation.
   - After each writer returns, run `git status --porcelain` in the coordinator
     checkout. A change that the coordinator did not make means that the writer
     failed its brief. Do not use its result until you resolve the change.
-  - For long lanes that own a branch or a PR, such as autopilot
-    tracks, use `t3_thread_launch`. Commit the base first, because uncommitted
-    changes are not copied. Send
-    `{"type":"worktree","baseRef":...,"branch":...,"startFromOrigin":false}` as
-    `workspaceStrategy`. Send the lane's resolved role as `modelSelection`, with
-    `instanceId` set to the role's `providerInstanceId`, plus `model` and
-    `options`. Without `modelSelection`, the lane runs on the coordinator's
-    model. Put the brief in `message`, and set `title`. Keep the returned
-    `threadId`. Follow the lane with `t3_thread_wait` and `t3_thread_read`. Stop
-    it with `t3_thread_interrupt`. Check `t3_thread_list` before you retry a
-    launch that failed. A launch needs a full-access or default coordinator. If
-    the coordinator does not have that, tell the user. Do not raise permissions.
-  - Local delegates share this machine. Do not claim VM or credential isolation.
 - **Ownership.** You own every delegate's work. Read the diff or the artifact.
   Write your own summary. Agreement between models is evidence. It is not proof.
 
@@ -152,17 +176,17 @@ keys when `setup-pstack` writes the file.
    `inheritedProviderInstanceId` and `inheritedModel` in
    `orchestrator_capabilities`, with effort `high` and the rule 5 budget. Do not omit
    `target`, because an omitted target also copies the coordinator's options.
+   This replaces upstream text that says to omit the model.
    The override file can also have a top-level `budget` string.
 2. **Roles.** Use the exact role keys in `models.json`. Unnamed code and
    helpers use `feature, refactoring`. Difficult changes use `hardest tasks`.
-   Use the specific workflow role first, such as `reflect judgment, divergent, synthesizer`
-   for Reflect. Otherwise use `judgment` for decisions and `prose` for writing, including Comment Sicko.
+   Use the specific workflow role first. Otherwise use `judgment` for decisions
+   and `prose` for writing, including Comment Sicko.
    History and source miners use `how explorer`. An unknown role key is an error.
 3. **Validate.** Call `orchestrator_capabilities` once per workflow. A choice is
    valid when its provider has `canRunChildTask: true`, the provider lists the
    model, and the model lists each option ID and value. Option IDs differ by
-   provider. Claude uses `effort`. Antigravity uses `thought_level`. Codex, Grok,
-   and Muse use `reasoningEffort`. Pass
+   provider and by model, so read them from the catalog. Pass
    `options` exactly as written. Do not rename an option or put effort in the
    model ID.
 4. **Fallback.** If only an effort value is not supported, step down the ladder
@@ -175,12 +199,11 @@ keys when `setup-pstack` writes the file.
    value that is not on the ladder, such as `max`, `ultra`, `ultracode`, or
    `ultrathink`. These values cost too much for this setup. Apply the budget
    when you send a delegate: `large` allows at most `xhigh`, `medium` at most
-   `high`, and `small` at most `medium`. `unlimited` or no budget keeps the
-   role's effort. A budget never raises effort. When the model lists
+   `high`, and `small` at most `medium`. No budget sets no cap. An
+   old `unlimited` value means `large`. A budget never raises effort. The role's effort is the starting level.
+   Lower it for routine work as "Match the effort to the job" in Poteto Mode says. When the model lists
    `serviceTier`, send `"default"`. When it lists `fastMode`, send `false`.
-6. **Grok.** Every Grok seat uses `grok-4.7-build-fast`, which is Grok's fast
-   model. Treat another Grok model in an override as unavailable.
-7. **Panels.** Run one delegate for each entry. The list length sets the count.
+6. **Panels.** Run one delegate for each entry. The list length sets the count.
    For a cross-judge, select the first entry from `arena cross-judge pool` whose
    provider is different from the coordinator's provider. If no entry is
    different, run the judge as a separate pass on the first entry, and report
@@ -199,17 +222,19 @@ evidence. Thread summaries do not prove which tools ran. If no thread matches,
 use a labeled digest of the current session. Report that historical evidence is
 missing.
 
-T3 Code runs each thread inside a Codex, Claude Code, or Grok Build harness, and
-a session started outside T3 is not a T3 thread. To find those sessions for a
+T3 Code runs each thread inside a harness, such as Codex, Claude Code, or
+Antigravity, and a session started outside T3 is not a T3 thread. To find those sessions for a
 workspace, run `scripts/harness-sessions.py --workspace <path>` from the
-installed poteto-mode skill. It reads the session stores of all three harnesses
-(`$CODEX_HOME`, `$CLAUDE_CONFIG_DIR`, and `$GROK_HOME`, or their `~/.codex`,
-`~/.claude`, and `~/.grok` defaults). It returns paths and times, not message
-content, and names each store that is missing.
+installed poteto-mode skill. It reads the Codex, Claude Code, and
+Grok Build stores (`$CODEX_HOME`, `$CLAUDE_CONFIG_DIR`, and `$GROK_HOME`, or their
+`~/.codex`, `~/.claude`, and `~/.grok` defaults). It also reads both Antigravity
+stores: `~/.gemini`, and the separate store that T3 keeps under
+`~/.t3/userdata/providers/antigravity`. It returns paths and times, not message
+content, and names each store that is missing or that it cannot read.
 
 For the worktree audit, run `scripts/worktree-audit.sh <repo>` from the
-installed poteto-mode skill. It reads all three harness session stores, whichever
-harness runs the coordinator, because delegates and lanes can run in the others.
+installed poteto-mode skill. It reads every store above, whichever harness runs
+the coordinator, because delegates and writer threads can run in the others.
 Then use `t3_worktree_list` and `t3_thread_list` to find the threads that use
 each worktree. A worktree without a session or a thread is not proof that it is
 unused.
@@ -225,7 +250,9 @@ Run it when a playbook needs the verdict. Use `watch_pull_request` to wait for
 a change.
 
 Store working artifacts under the consuming project's `.ai/`, unless the user
-names a different location. Keep logs and orchestration state outside the
+names a different location. Decision logs go in `.ai/decisions/<task>.tsv`. This
+replaces `decisions.tsv`, `decision.tsv`, and `.audit/<task>.tsv` in the skills.
+Keep logs and orchestration state outside the
 installed plugin. Inspect a bundled helper's requirements before you run it.
 
 ## Skill authoring

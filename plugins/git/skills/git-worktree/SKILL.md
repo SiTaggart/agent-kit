@@ -1,6 +1,6 @@
 ---
 name: git-worktree
-description: Create an isolated git worktree for parallel feature work or PR review. Use when starting work that should not disturb the current checkout, or when `ce-work` or `ce-review` offers a worktree option.
+description: Create an isolated git worktree for parallel feature work or PR review. Use when starting work that should not disturb the current checkout, or when `ce-work` offers a worktree option.
 allowed-tools: Bash(bash *worktree-manager.sh)
 ---
 
@@ -41,7 +41,7 @@ Use `git` directly — no wrapper is needed and none is provided:
 git worktree list                          # list worktrees
 git worktree remove .worktrees/<branch>    # remove a worktree
 cd .worktrees/<branch>                     # switch to a worktree
-cd "$(git rev-parse --show-toplevel)"      # return to main checkout
+cd "$(git worktree list --porcelain | sed -n '1s/^worktree //p')"  # return to main checkout
 ```
 
 To copy `.env*` files into an existing worktree created without them, run this from the main repo (not from inside the worktree, since branch names often contain slashes like `feat/login`):

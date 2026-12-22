@@ -42,12 +42,10 @@ authorize a commit, push, reply, merge, or deletion.
 
 ## Skills
 
-- [babysit-pr](skills/babysit-pr/SKILL.md)
 - [ce-triage-pr-feedback](skills/ce-triage-pr-feedback/SKILL.md)
 - [git-clean-gone-branches](skills/git-clean-gone-branches/SKILL.md)
 - [git-commit](skills/git-commit/SKILL.md)
 - [git-commit-push-pr](skills/git-commit-push-pr/SKILL.md)
-- [git-history-analyzer](skills/git-history-analyzer/SKILL.md)
 - [git-worktree](skills/git-worktree/SKILL.md)
 - [pr-description](skills/pr-description/SKILL.md)
 - [pr-review-canvas](skills/pr-review-canvas/SKILL.md)

@@ -112,7 +112,7 @@ $poteto-mode new task. figure out why the cache entry survives logout. don't cha
 
 ## Give parallel work its own worktree
 
-If you run several agents against one repository on one computer, they will fight over the working tree, the ports, and the build output. P3Stack gives each parallel writer its own worktree, and a long lane that owns a branch gets its own T3 thread. To pin a base or a location, ask for isolation up front:
+If you run several agents against one repository on one computer, they will fight over the working tree, the ports, and the build output. P3Stack gives each parallel writer its own T3 thread in its own worktree, and puts the threads in one group. To pin a base or a location, ask for isolation up front:
 
 ```text
 $poteto-mode new task. branch off <base> in a fresh worktree, then port the parser change there.

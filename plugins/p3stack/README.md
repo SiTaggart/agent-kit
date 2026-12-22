@@ -47,16 +47,15 @@ Start a rigorous task with `/p3stack:poteto-mode` in Claude Code, `$poteto-mode`
 
 ## Default models
 
-No role uses `max` reasoning. If you pick Grok in `setup-pstack`, it always uses its fast model. A budget from `setup-pstack` caps effort when a delegate starts. It does not change the stored roles.
+No role uses `max` reasoning. A budget from `setup-pstack` caps effort when a delegate starts. It does not change the stored roles.
 
 | Role | Model | Effort |
 |---|---|---|
 | feature, refactoring, bug-fix, judgment | Claude Opus 5.6 | xhigh |
 | perf-issue | Gemini 4 Neon | xhigh |
 | hillclimb, hardest tasks | GPT-6.3 Astra | xhigh |
-| how explainer, why synthesizer, swarm workers (including verification) | Claude Opus 5.6 | high |
-| reflect tooling, reflect judgment, divergent, synthesizer | GPT-6.3 Astra | high |
-| prose, how explorer, why investigators | Gemini 4 Neon | high |
+| swarm workers (including verification) | Claude Opus 5.6 | high |
+| prose, how explorer | Gemini 4 Neon | high |
 | arena runners, architect runners, interrogate reviewers | Fable 5.2, GPT-6.3 Astra, Gemini 4 Neon | high, high, xhigh |
 | arena cross-judge pool (first eligible provider) | GPT-6.3 Astra, Opus 5.6, Gemini 4 Neon | high, high, xhigh |
 
@@ -64,7 +63,7 @@ No role uses `max` reasoning. If you pick Grok in `setup-pstack`, it always uses
 
 ## What stays out
 
-The upstream `benny` automation pack is not part of this package. T3 thread tools give session history, and `schedule_task` and `watch_pull_request` replace event automations. For sessions outside T3, the poteto-mode `harness-sessions.py` script reads the Codex, Claude Code, and Grok Build session stores.
+The upstream `benny` automation pack is not part of this package. T3 thread tools give session history, and `schedule_task` and `watch_pull_request` replace event automations. For sessions outside T3, the poteto-mode `harness-sessions.py` script reads the Codex, Claude Code, Antigravity, and Grok Build session stores.
 
 ## Maintenance
 

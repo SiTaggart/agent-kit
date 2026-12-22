@@ -16,7 +16,7 @@ Every candidate gets the same prompt, so the prompt is the contract.
 
 1. State the artifact each candidate is producing.
 2. Derive the rubric, 3-6 concrete gradeable criteria for what success looks like on *this* task. It is the picker's tool in Phase D. Candidates only see the task.
-3. Pick the runners. Use the `arena runners` panel resolved per RUNTIME.md, unless the caller supplied a panel (such as `architect runners`). Spawn more when the arena covers multiple design directions. Same model N times when the work is generation-bound rather than judgment-sensitive. Pick each subagent's reasoning level for the job, per the Subagents section of `$poteto-mode`.
+3. Pick the runners. Use the `arena runners` panel resolved per RUNTIME.md, unless the caller supplied a panel (such as `architect runners`). Spawn more for multiple design directions, and repeat one model when the work is generation-bound, not judgment-sensitive. Pick each subagent's reasoning level for the job, per the Subagents section of `$poteto-mode`.
 4. Give each candidate its own output location (a git worktree where possible, otherwise `/tmp/arena-<slug>/candidate-<n>/`), per the **separate-before-serializing-shared-state** principle skill.
 
 ## Phase B: Fan out
@@ -27,7 +27,7 @@ If a candidate produces no output, proceed with N-1 and note the dropout.
 
 ## Phase C: Cross-judge
 
-After all Phase B candidates complete, choose one model from the `arena cross-judge pool` resolved per RUNTIME.md. Try entries in list order, and use one whose provider is different from the coordinator's. An `inherit-parent` or `auto` entry is the coordinator, so it never judges. If no entry has a different provider, run the judge on the first entry and say that it has no provider independence. Spawn one readonly judge subagent on that model. It sees the rubric and the candidates by path label, scores each criterion, and recommends a base with rationale. It runs in parallel with the parent's reading in Phase D, not with the candidates themselves. Don't spawn the judge while candidates are still writing.
+After all Phase B candidates complete, spawn one readonly judge from the `arena cross-judge pool` resolved per RUNTIME.md. Use the first entry whose provider is different from the coordinator's. An `inherit-parent` or `auto` entry is the coordinator, so it never judges. If no entry has a different provider, run the judge on the first entry and say that it has no provider independence. While you read in Phase D, the judge scores each candidate, by path label, on each rubric criterion and recommends a base.
 
 ## Phase D: Pick a base
 
