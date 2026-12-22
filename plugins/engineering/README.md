@@ -34,8 +34,10 @@ Keep planning and implementation together:
 
 Use `ce-debug` for failures, `ce-polish` for browser iteration, and
 `ce-simplify-code` for cleanup. TypeScript and React work uses `code-taste`;
-Spade Python work uses `spade-python-taste`. Use `scannable-ui-text` to write
-or review neighboring titles, summaries, and other short UI strings.
+Spade Python work uses `spade-python-taste`. Use `code-like-liran` for a focused
+pass on data assumptions, unnecessary defensive code, and regression proof.
+Use `scannable-ui-text` to write or review neighboring titles, summaries, and
+other short UI strings.
 
 Use `project-control` in T3 Code to split a project into Linear issues and
 track each one through a verified pull request. It starts a separate
@@ -72,6 +74,7 @@ not grant permission to install plugins or perform side effects.
 - [ce-technical-review](skills/ce-technical-review/SKILL.md)
 - [ce-thermo-nuclear-code-quality-review](skills/ce-thermo-nuclear-code-quality-review/SKILL.md)
 - [ce-work](skills/ce-work/SKILL.md)
+- [code-like-liran](skills/code-like-liran/SKILL.md)
 - [code-taste](skills/code-taste/SKILL.md)
 - [codiff](skills/codiff/SKILL.md)
 - [docs-researcher](skills/docs-researcher/SKILL.md)
