@@ -1,0 +1,48 @@
+{
+  "cli_version": "0.8.42",
+  "checkpoint_id": "df9839a7dcd7",
+  "strategy": "manual-commit",
+  "branch": "t3/simplify-project-control-potato-mode",
+  "checkpoints_count": 2,
+  "files_touched": [
+    ".agents/plugins/marketplace.json",
+    ".claude-plugin/marketplace.json",
+    ".cursor-plugin/marketplace.json",
+    "README.md",
+    "plugins/engineering/.antigravity-plugin/plugin.json",
+    "plugins/engineering/.claude-plugin/plugin.json",
+    "plugins/engineering/.codex-plugin/plugin.json",
+    "plugins/engineering/.cursor-plugin/plugin.json",
+    "plugins/engineering/README.md",
+    "plugins/engineering/skills/codex-agent-team-setup/SKILL.md",
+    "plugins/engineering/skills/codex-agent-team-setup/agents/openai.yaml",
+    "plugins/engineering/skills/codex-agent-team-setup/assets/agents/builder.toml",
+    "plugins/engineering/skills/codex-agent-team-setup/assets/agents/reviewer.toml",
+    "plugins/engineering/skills/codex-agent-team-setup/assets/agents/scout.toml",
+    "plugins/engineering/skills/codex-agent-team-setup/scripts/install.ts",
+    "plugins/engineering/skills/project-control/SKILL.md",
+    "plugins/engineering/skills/project-control/agents/openai.yaml",
+    "plugins/engineering/skills/project-control/references/worktree-task-contract.md",
+    "plugins/engineering/skills/task-lead/SKILL.md",
+    "plugins/engineering/skills/task-lead/agents/openai.yaml",
+    "tests/codex-agent-team-setup.test.ts",
+    "tests/install-profile-guards.test.ts",
+    "tests/project-control.test.ts"
+  ],
+  "sessions": [
+    {
+      "metadata": "/df/9839a7dcd7/0/metadata.json",
+      "transcript": "/df/9839a7dcd7/0/full.jsonl",
+      "compact_transcript": "/df/9839a7dcd7/0/transcript.jsonl",
+      "content_hash": "/df/9839a7dcd7/0/content_hash.txt",
+      "prompt": "/df/9839a7dcd7/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 54053,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 943724,
+    "output_tokens": 4857,
+    "api_call_count": 23
+  }
+}
