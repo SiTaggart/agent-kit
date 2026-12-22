@@ -7,8 +7,10 @@ Use the requested base when there is one. For independent work, use
 dependency branch with `startFromOrigin: false`. Omit `modelSelection` and effort
 overrides.
 
-Put the controller and its issue threads in one group with `t3_thread_group`.
-Reuse the controller's group when it has one.
+T3 puts each launched thread in the controller's group, and makes that group if
+there is none. After the launches, check this with `t3_thread_list`. Use
+`t3_thread_group` with the controller's exact group only for a thread that has
+no group.
 
 For new threads, replacements and retries, send the filled template as
 plain text in `message`. Keep the command on the first line. Codex needs

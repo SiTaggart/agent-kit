@@ -141,10 +141,11 @@ Ask the user with the host's question tool. Plain chat is the fallback.
     brief in `message`. Set `title` to the role and the slice, and set
     `clientRequestId` as for a delegate. Check `t3_thread_list` before you retry a
     launch that failed.
-  - **Group.** Put the coordinator and its writer threads in one group with
-    `t3_thread_group`. If `t3_thread_list` shows that the coordinator has a group,
-    reuse that group's `id`, `name`, and `icon`. Otherwise use a new UUID and a
-    short name for the task. A failed group call does not stop the work. Report it.
+  - **Group.** T3 puts a launched thread in the coordinator's group, and makes
+    that group if there is none. After the launches, check the `group` of each
+    thread with `t3_thread_list`. If a writer has no group, add it with
+    `t3_thread_group` and the coordinator's exact group `id`, `name`, and `icon`.
+    Do not make a second group. A failed group call does not stop the work. Report it.
   - **Follow.** Set `notifyOnCompletion: true` and end the turn. T3 wakes this
     thread once, when the first run ends. That wake is best effort, so check each
     thread with `t3_thread_wait` or `t3_thread_read` before you use its result.
