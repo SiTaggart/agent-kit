@@ -7,7 +7,7 @@ switch command safeguards on or off separately.
 
 <!-- counts:start -->
 - design-guide: 1 skill
-- engineering: 31 skills
+- engineering: 32 skills
 - git: 11 skills
 - hooks: 0 skills
 - knowledge: 12 skills
