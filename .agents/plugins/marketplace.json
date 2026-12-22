@@ -10,7 +10,7 @@
         "source": "local",
         "path": "./plugins/engineering"
       },
-      "version": "0.2.16",
+      "version": "0.2.17",
       "policy": {
         "installation": "AVAILABLE",
         "authentication": "ON_INSTALL"

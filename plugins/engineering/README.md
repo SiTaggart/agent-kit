@@ -37,13 +37,11 @@ Use `ce-debug` for failures, `ce-polish` for browser iteration, and
 Spade Python work uses `spade-python-taste`. Use `scannable-ui-text` to write
 or review neighboring titles, summaries, and other short UI strings.
 
-For one-off work, use `task-lead` in a Codex task. It leads scout, builder,
-and reviewer through verification to a draft pull request, with no project
-controller or Linear issue required. For a persistent delivery control plane,
-use `project-control`. It coordinates Linear issues, isolated Codex worktree
-tasks, and pull-request follow-through; each worktree task uses `task-lead`.
-Run `codex-agent-team-setup` on each Codex machine to install the portable
-profiles.
+Use `project-control` in T3 Code to split a project into Linear issues and
+track each one through a verified draft pull request. It starts a separate
+worktree thread for each ready issue using the default thread settings.
+Install P3Stack on the target host. Each thread starts in `poteto-mode`,
+which owns implementation, verification, and review.
 
 Reviewer personas live in `skills/ce-review/references/reviewers/`. Worker
 personas live under their owning skill's `references/` directory. Shared
@@ -75,7 +73,6 @@ not grant permission to install plugins or perform side effects.
 - [ce-thermo-nuclear-code-quality-review](skills/ce-thermo-nuclear-code-quality-review/SKILL.md)
 - [ce-work](skills/ce-work/SKILL.md)
 - [code-taste](skills/code-taste/SKILL.md)
-- [codex-agent-team-setup](skills/codex-agent-team-setup/SKILL.md)
 - [codiff](skills/codiff/SKILL.md)
 - [docs-researcher](skills/docs-researcher/SKILL.md)
 - [document-review](skills/document-review/SKILL.md)
@@ -85,7 +82,6 @@ not grant permission to install plugins or perform side effects.
 - [repo-research-analyst](skills/repo-research-analyst/SKILL.md)
 - [scannable-ui-text](skills/scannable-ui-text/SKILL.md)
 - [spade-python-taste](skills/spade-python-taste/SKILL.md)
-- [task-lead](skills/task-lead/SKILL.md)
 - [typescript-advanced-types](skills/typescript-advanced-types/SKILL.md)
 - [web-researcher](skills/web-researcher/SKILL.md)
 

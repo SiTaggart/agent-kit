@@ -1,4 +1,4 @@
 interface:
   display_name: "Project Control"
-  short_description: "Coordinate projects through Codex worktree tasks"
-  default_prompt: "Use $project-control to coordinate this project through tickets, isolated worktree tasks, and pull-request follow-up."
+  short_description: "Coordinate projects through Poteto Mode threads"
+  default_prompt: "Use $project-control to coordinate this project through tickets, isolated P3Stack Poteto Mode threads, and pull-request follow-up."

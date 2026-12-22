@@ -1,53 +1,46 @@
-# Worktree Task Contract
+# Worktree thread contract
 
-Use this contract when creating an isolated Codex task for a Linear issue.
+Send only the contents of the block as the first message. Fill in the
+issue details. Choose the first line for the host running the issue thread.
 
-## Launch Prompt
+- Codex uses `$poteto-mode`.
+- Claude Code uses `/p3stack:poteto-mode`.
+- Antigravity uses `/poteto-mode`.
+
+Keep the command alone on line one. Omit file paths and instructions to read
+plugin Markdown. Let the installed skill load its own instructions.
+
+## Launch prompt
 
 ```text
-You are the delivery lead for this worktree task.
+$poteto-mode
 
 Outcome: <accepted outcome>
 Linear issue: <identifier and URL>
 Exact branch: <branch name from Linear>
-Acceptance criteria:
-- <criterion>
+Acceptance criteria: <observable results>
+Scope boundaries: <included and excluded work>
+Dependencies: <required base or prior work, if any>
+Required proof: <focused checks and real-surface proof where applicable>
 
-Scope boundaries:
-- <included or excluded boundary>
+Run the Poteto Mode playbook for this issue in this thread. If you cannot
+invoke the installed skill, stop and report the blocker before editing.
+Follow repository instructions and verify the branch before editing.
+Own implementation, verification, review, and fixes.
 
-Required proof:
-- <focused checks>
-- <real-surface proof when applicable>
+After verification, push the branch and open or update a draft pull request.
+Follow CI and review feedback. Stop at draft-ready. Never mark it ready for
+review, merge it, enable auto-merge, or use a merge queue.
 
-Own the task from repository discovery through a verified draft pull request.
-Follow the repository instructions and use $task-lead for the scout, builder,
-reviewer, verification, and draft pull-request loop. Explicitly require
-`git-commit-push-pr` to create a draft pull request when that skill is used.
-
-When asked for status, return the status envelope below exactly enough that the
-project controller can reconcile it with Linear and GitHub.
-```
-
-## Status Envelope
-
-```text
-Stage: <task-running|verification|pr-open|ci-review|draft-ready|complete>
+Report at handoff, when blocked, or when asked:
+Stage: <task-running|verification|pr-open|ci-review|draft-ready>
 Ticket: <Linear issue and current status>
 Branch: <exact branch and whether it is pushed>
 PR: <URL and draft state, or none>
 Completed: <concise completed work>
-Proof: <source inspection, focused tests, final quality gate including applicable taste, browser/backend proof, CI>
-Review: <ce-review, thermo, Ponytail: passed, pending, or skipped with reason>
+Proof: <local checks, browser or backend evidence, CI, and gaps>
+Review: <results, open findings, and reasons for skipped checks>
 Blocked on: <specific blocker, or none>
 Next: <single next action>
 Needs from controller: <decision or action, or none>
 ```
-
-## Controller Boundary
-
-The project controller communicates with the worktree task lead, not its scout,
-builder, or reviewer. The task lead owns nested-agent prompts, integration, and
-local recovery. The controller owns project priority, ticket state, and
-cross-task dependencies. Both read the same draft pull-request state; the task
-lead owns fixes and proof in its worktree.
