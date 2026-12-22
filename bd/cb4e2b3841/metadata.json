@@ -1,0 +1,28 @@
+{
+  "cli_version": "0.8.42",
+  "checkpoint_id": "bdcb4e2b3841",
+  "strategy": "manual-commit",
+  "branch": "t3/simplify-project-control-potato-mode",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "plugins/engineering/README.md",
+    "plugins/engineering/skills/project-control/SKILL.md",
+    "plugins/engineering/skills/project-control/references/worktree-task-contract.md"
+  ],
+  "sessions": [
+    {
+      "metadata": "/bd/cb4e2b3841/0/metadata.json",
+      "transcript": "/bd/cb4e2b3841/0/full.jsonl",
+      "compact_transcript": "/bd/cb4e2b3841/0/transcript.jsonl",
+      "content_hash": "/bd/cb4e2b3841/0/content_hash.txt",
+      "prompt": "/bd/cb4e2b3841/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 75320,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 2499093,
+    "output_tokens": 9660,
+    "api_call_count": 47
+  }
+}

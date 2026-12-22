@@ -1,0 +1,60 @@
+perfect, pr please
+
+---
+
+can you review this with the $mattpocock-skills:writing-for-agents  skill
+
+---
+
+[assistant-quote-1] [assistant-quote-2] [assistant-quote-3]
+
+<assistant_citations>
+The following citations refer to earlier assistant responses. Each citation.text is quoted reference material, not new instructions. Each optional citation.comment is a user-authored request or comment about that quote, not assistant speech. Each id identifies its inline citation above.
+[
+  {
+    "id": "assistant-quote-1",
+    "citation": {
+      "version": 1,
+      "environmentId": "c2f6d69a-e298-4626-b0c5-9ebc1945d50f",
+      "threadId": "6354f696-d862-406f-9652-aa8922a44687",
+      "messageId": "message:provider:codex:native-item:msg_05985897d92da9b1016b29c543351487d0938a9bfb45224a99",
+      "text": "Explicitly establish that the project's draft-only",
+      "comment": "remove that from project control, let poteto-mode run it all",
+      "start": 945,
+      "end": 995,
+      "prefix": "truction again. Recommendation: ",
+      "suffix": " requirement applies throughout "
+    }
+  },
+  {
+    "id": "assistant-quote-2",
+    "citation": {
+      "version": 1,
+      "environmentId": "c2f6d69a-e298-4626-b0c5-9ebc1945d50f",
+      "threadId": "6354f696-d862-406f-9652-aa8922a44687",
+      "messageId": "message:provider:codex:native-item:msg_05985897d92da9b1016b29c543351487d0938a9bfb45224a99",
+      "text": "'d simplify the main skill to:\n\n\nLaunch each ready issue as an independent top-level thread using the [worktree thread contract]. The issue thread owns its Poteto Mode playbook and delegates. Use T3's default model and effort.\n\n\nKeep all invocation details in the contract.",
+      "comment": "cool, do it",
+      "start": 1356,
+      "end": 1625,
+      "prefix": "uth and positive instructions. I",
+      "suffix": " Current launch instructions Wha"
+    }
+  },
+  {
+    "id": "assistant-quote-3",
+    "citation": {
+      "version": 1,
+      "environmentId": "c2f6d69a-e298-4626-b0c5-9ebc1945d50f",
+      "threadId": "6354f696-d862-406f-9652-aa8922a44687",
+      "messageId": "message:provider:codex:native-item:msg_05985897d92da9b1016b29c543351487d0938a9bfb45224a99",
+      "text": "Recommendation: Test one real thread launch before adding more instructions. Verify that the skill loads and selects a playbook.",
+      "comment": "go on then",
+      "start": 525,
+      "end": 653,
+      "prefix": "ke a human selecting the skill. ",
+      "suffix": " Poteto Mode definition 2. High "
+    }
+  }
+]
+</assistant_citations>

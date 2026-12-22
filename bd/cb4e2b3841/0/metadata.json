@@ -1,0 +1,46 @@
+{
+  "cli_version": "0.8.42",
+  "checkpoint_id": "bdcb4e2b3841",
+  "session_id": "01a29b13-2e9f-7b51-9b6d-5c4e858e3e59",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-22T00:36:49.657244Z",
+  "branch": "t3/simplify-project-control-potato-mode",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "plugins/engineering/README.md",
+    "plugins/engineering/skills/project-control/SKILL.md",
+    "plugins/engineering/skills/project-control/references/worktree-task-contract.md"
+  ],
+  "agent": "Codex",
+  "model": "gpt-6.3-astra",
+  "turn_id": "0e34c51db9bd",
+  "compact_transcript_start": 0,
+  "token_usage": {
+    "input_tokens": 75320,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 2499093,
+    "output_tokens": 9660,
+    "api_call_count": 47
+  },
+  "initial_attribution": {
+    "calculated_at": "2026-12-22T00:36:49.621668Z",
+    "agent_lines": 29,
+    "agent_removed": 60,
+    "human_added": 0,
+    "human_modified": 0,
+    "human_removed": 0,
+    "total_committed": 29,
+    "total_lines_changed": 89,
+    "agent_percentage": 100,
+    "metric_version": 2
+  },
+  "prompt_attributions": [
+    {
+      "checkpoint_number": 1,
+      "user_lines_added": 0,
+      "user_lines_removed": 0,
+      "agent_lines_added": 0,
+      "agent_lines_removed": 0
+    }
+  ]
+}
