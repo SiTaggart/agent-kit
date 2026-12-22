@@ -38,10 +38,10 @@ Spade Python work uses `spade-python-taste`. Use `scannable-ui-text` to write
 or review neighboring titles, summaries, and other short UI strings.
 
 Use `project-control` in T3 Code to split a project into Linear issues and
-track each one through a verified draft pull request. It starts a separate
+track each one through a verified pull request. It starts a separate
 worktree thread for each ready issue using the default thread settings.
 Install P3Stack on the target host. Each thread starts in `poteto-mode`,
-which owns implementation, verification, and review.
+which owns implementation, verification, pull requests, CI and review.
 
 Reviewer personas live in `skills/ce-review/references/reviewers/`. Worker
 personas live under their owning skill's `references/` directory. Shared

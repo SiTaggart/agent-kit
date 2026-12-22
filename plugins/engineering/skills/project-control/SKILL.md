@@ -1,6 +1,6 @@
 ---
 name: project-control
-description: Coordinate a project in T3 Code. Split the work into Linear issues, launch isolated P3Stack Poteto Mode threads, and track draft pull requests through CI and review.
+description: Coordinate a project in T3 Code. Split the work into Linear issues, launch isolated P3Stack Poteto Mode threads, and track delivery across threads.
 ---
 
 # Project Control
@@ -17,10 +17,8 @@ GitHub if the controller moves to another machine.
 - Treat GitHub as the source of truth for commits, pull requests, checks, and
   review state.
 - Use the issue thread for live progress. Let Poteto Mode manage its delegates.
-- Open every pull request as a draft. Never mark a pull request ready for
-  review, merge it, enable auto-merge, or use a merge queue. Hand the verified
-  draft back to the user; the user owns the ready-for-review transition and
-  merge approval.
+- Poteto Mode owns implementation, verification, pull requests, CI and review.
+  The user owns merging. Never merge, enable auto-merge or use a merge queue.
 - Keep source inspection, focused tests, full checks, browser proof, backend
   proof, remote state, and unpublished local work distinct in status reports.
 
@@ -49,7 +47,6 @@ Pause for the user when an action would:
 - perform a destructive operation
 - deploy or mutate production
 - communicate externally outside the accepted ticket and pull-request workflow
-- merge a pull request
 
 ## Control Loop
 
@@ -80,25 +77,10 @@ its own branch and avoid shared writable surfaces.
 
 ### 4. Launch a Poteto Mode thread
 
-For each ready issue, use `t3_thread_launch` in the target project with
-`workspaceStrategy.type` set to `worktree` and `workspaceStrategy.branch` set to
-the exact Linear branch. Use the requested base, the dependency branch for
-stacked work, or the project default for independent work.
-For new and replacement threads, omit `modelSelection` and
-any effort override. Let T3 apply its defaults.
-
-Each issue starts a new top-level Poteto Mode session. The issue thread
-runs its own playbook. Keep Project Control outside that playbook. The
-P3Stack worker instructions apply to delegates the issue thread starts later.
-
-Use the template in `references/worktree-task-contract.md`. Before sending
-`t3_thread_launch`, check that the first line of `message` is exactly
-`$poteto-mode` for Codex or the target host's command from the template.
-Send plain text. Do not prepend a worker briefing, wrap the command in
-Markdown, or include paths to plugin files. Apply this rule to replacement
-threads and retries that resend the kickoff.
-
-Record the thread link and worktree on the ledger.
+Launch each ready issue as an independent top-level thread using the
+[worktree thread contract](references/worktree-task-contract.md). The issue
+thread owns its Poteto Mode playbook and delegates. Use T3’s default model
+and effort. Record the thread link and worktree in the ledger.
 
 ### 5. Monitor by stage
 
@@ -113,7 +95,7 @@ Advance work through these stages:
 4. `verification`
 5. `pr-open`
 6. `ci-review`
-7. `draft-ready`
+7. `merge-ready`
 
 Do not infer a later stage from a weaker signal. A local passing test does not
 mean CI is green; an open pull request does not mean review is resolved.
@@ -130,19 +112,10 @@ has materially changed. Preserve useful commits and remote state.
 
 ### 7. Close the loop
 
-Before calling a ticket ready for the user, confirm:
-
-- the accepted scope is implemented
-- relevant local checks and real-surface proof are recorded
-- Poteto Mode reports review results, reasons for skipped checks, and no
-  unresolved material findings
-- the branch is pushed and the draft pull request describes the verified change
-- required CI is green or any external blocker is explicit
-- review feedback is resolved or clearly waiting on a reviewer
-- Linear and the controller ledger reflect the real state
-
-Stop at `draft-ready`. Never mark the pull request ready for review. The user
-owns the ready-for-review transition and merge approval.
+Record `merge-ready` when the issue thread has verified the acceptance
+criteria, required GitHub checks have passed and no blocking review findings
+remain. Until then, record any blocker and the next action. Reconcile Linear
+and the ledger with GitHub. Hand the verified pull request to the user.
 
 ## Failure Recovery
 
