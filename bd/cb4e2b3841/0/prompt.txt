@@ -1,11 +1,3 @@
-perfect, pr please
-
----
-
-can you review this with the $mattpocock-skills:writing-for-agents  skill
-
----
-
 [assistant-quote-1] [assistant-quote-2] [assistant-quote-3]
 
 <assistant_citations>
