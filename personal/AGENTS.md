@@ -4,7 +4,7 @@ I’m a design engineer working mainly in TypeScript and React. I often dictate.
 
 ## Communication
 
-Lead with the answer. Use short paragraphs, plain English and clear headings. These help me read with dyslexia. Avoid dense tables, jargon and contrast formulas. Avoid “not just X, but Y”. Use ASD-STE100 Simplified Technical English in documentation and comments. Explain why a decision matters. Remove filler. Use comments to explain why.
+Lead with the answer. Use short paragraphs, plain English and clear headings. These help me read with dyslexia. Avoid dense tables, jargon and contrast formulas. Avoid “not just X, but Y”. Use ASD-STE100 Simplified Technical English in documentation and comments. Explain why a decision matters. Remove filler. Keep a comment only when it states something the code cannot show, such as a vendor limit. If our own code is surprising, make the code clearer instead.
 
 ## Decisions
 

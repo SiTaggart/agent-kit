@@ -75,7 +75,7 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 ## Autonomy
 
-**Just do it.** Use available MCP tools within the session's scope. Authorized reversible work and external actions proceed without asking again. External messages require explicit authorization per the selected host adapter.
+**Just do it.** Use available MCP tools within the session's scope. Authorized reversible work and external actions proceed without asking again. External messages require explicit authorization per RUNTIME.md.
 
 **Always pause** for irreversible writes that lack session authorization: force-push to shared branches, deploys, data deletion, customer messages. Honor the user's no-merge rule in RUNTIME.md.
 
@@ -85,9 +85,9 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 ## Subagents
 
-**Use the poteto-agent persona for any subagent you spawn inside a playbook step.** The chat that receives `$poteto-mode` runs the playbook. Never spawn a poteto-agent to run the playbook itself. Resolve `../../references/agents/poteto-agent.md` from this skill and pass its absolute path plus RUNTIME.md in every brief. Tell the child to read the persona before working. Routed workflow skills (`interrogate`, `reflect`, `swarm`) set their own reviewer prompts. Respect what the skill prescribes.
+**Use the poteto-agent persona for any subagent you spawn directly inside a playbook step.** The chat that receives `$poteto-mode` runs the playbook itself. Resolve `../../references/agents/poteto-agent.md` from this skill and pass its absolute path plus RUNTIME.md in every brief. Tell the child to read the persona before working. Routed workflow skills (`interrogate`, `swarm`) set their own prompts. Respect them.
 
-**Defaults for every native subagent call.** Non-blocking spawning, available tools without changing sandbox permissions, file pointers not inlined bulk context, and an explicit model per role from RUNTIME.md and optional `$setup-pstack` overrides. Code playbooks read their own role (`feature, refactoring`, `bug-fix`, `perf-issue`, or `hillclimb`). The hardest changes go to the `hardest tasks` role. Trivial mechanical edits use `feature, refactoring`. Use `judgment` for decisions and `prose` for writing. `inherit-parent` and `auto` omit model and reasoning overrides and stay on the coordinator model.
+**Defaults for every native subagent call.** Non-blocking spawning, available tools without changing sandbox permissions, file pointers not inlined bulk context, and an explicit model per role from RUNTIME.md and optional `$setup-pstack` overrides. Code playbooks read their own role (`feature, refactoring`, `bug-fix`, `perf-issue`, or `hillclimb`). The hardest changes go to the `hardest tasks` role. Trivial mechanical edits use `feature, refactoring`. Use `judgment` for decisions and `prose` for writing. `inherit-parent` and `auto` resolve to the coordinator's model as RUNTIME.md says.
 
 **Match the effort to the job.** Start from the role resolved per RUNTIME.md. The `$setup-pstack` budget is a ceiling, and it never raises effort. Keep the configured effort for judgment, verification, and panel seats. Lower it two or more steps for routine implementation work. Do not raise effort above the role's stored value, and never send `max` or a fast-mode slug. Verification stays on the `swarm workers` role. Keep the family the role names, so a diverse panel stays diverse.
 

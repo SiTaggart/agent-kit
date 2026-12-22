@@ -4,7 +4,7 @@ Read the installed plugin's [RUNTIME.md](../../../RUNTIME.md) first. Its native 
 
 **You own the skill's voice.**
 
-1. Use the selected adapter’s skill-authoring workflow: an installed **skill-creator** when available, otherwise the host’s documented skill format.
+1. Follow "Skill authoring" in RUNTIME.md: an installed **skill-creator** when available, otherwise the host’s documented skill format.
 2. Validate the skill: frontmatter has `name` and `description`, referenced files exist, cross-skill links resolve.
 3. Test cases if structural. Skip if subjective.
 4. Run **Opening a PR**.

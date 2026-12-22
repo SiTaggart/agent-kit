@@ -2,8 +2,15 @@
 
 Use `t3_thread_launch` in the target project. Set `workspaceStrategy.type`
 to `worktree` and `workspaceStrategy.branch` to the exact Linear branch.
-Use the requested base, the dependency branch for stacked work, or the
-project default for independent work. Omit `modelSelection` and effort overrides.
+Use the requested base when there is one. For independent work, use
+`origin/<default branch>` with `startFromOrigin: true`. For stacked work, use the
+dependency branch with `startFromOrigin: false`. Omit `modelSelection` and effort
+overrides.
+
+T3 puts each launched thread in the controller's group, and makes that group if
+there is none. After the launches, check this with `t3_thread_list`. Use
+`t3_thread_group` with the controller's exact group only for a thread that has
+no group.
 
 For new threads, replacements and retries, send the filled template as
 plain text in `message`. Keep the command on the first line. Codex needs

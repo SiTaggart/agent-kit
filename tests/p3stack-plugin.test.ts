@@ -1,3 +1,4 @@
+import { Database } from "bun:sqlite";
 import { expect, test } from "bun:test";
 import {
   isJson,
@@ -103,11 +104,6 @@ const SINGLE_ROLES = [
   "prose",
   "hardest tasks",
   "how explorer",
-  "how explainer",
-  "why investigators",
-  "why synthesizer",
-  "reflect tooling",
-  "reflect judgment, divergent, synthesizer",
   "swarm workers",
 ];
 
@@ -119,8 +115,6 @@ const EFFORT_KEYS = {
   antigravity: "thought_level",
   claudeAgent: "effort",
   codex: "reasoningEffort",
-  grok: "reasoningEffort",
-  muse: "reasoningEffort",
 };
 
 function budgetCap(budget: string): string | undefined {
@@ -146,10 +140,6 @@ function effortKey(provider: string): string | undefined {
       return EFFORT_KEYS.claudeAgent;
     case "codex":
       return EFFORT_KEYS.codex;
-    case "grok":
-      return EFFORT_KEYS.grok;
-    case "muse":
-      return EFFORT_KEYS.muse;
     default:
       return undefined;
   }
@@ -173,10 +163,6 @@ function expectValidChoice(choice: Choice, label: string, cap = "xhigh"): void {
   const rank = EFFORT_LADDER.indexOf(choice.options[key] ?? "");
   expect(rank, label).toBeGreaterThanOrEqual(0);
   expect(rank, label).toBeLessThanOrEqual(EFFORT_LADDER.indexOf(cap));
-
-  if (choice.providerInstanceId === "grok") {
-    expect(choice.model, label).toBe("grok-4.7-build-fast");
-  }
 }
 
 const pinOf = (readme: string) =>
@@ -374,6 +360,8 @@ test("the runtime adapter maps upstream mechanisms to T3 tools and keeps the mer
     "delegate_task",
     "task_status",
     "t3_thread_launch",
+    "t3_thread_group",
+    "t3_pending_request",
     "watch_pull_request",
     "schedule_task",
     "link_pull_request",
@@ -399,6 +387,8 @@ test("the runtime adapter maps upstream mechanisms to T3 tools and keeps the mer
 const SCRIPTS = path.join(pluginRoot, "skills/poteto-mode/scripts");
 
 interface HarnessStores {
+  antigravity: string;
+  antigravityT3: string;
   claude: string;
   codex: string;
   env: Record<string, string>;
@@ -407,6 +397,11 @@ interface HarnessStores {
 
 function harnessStores(directory: string): HarnessStores {
   const stores = {
+    antigravity: path.join(directory, "home", ".gemini", "antigravity-cli"),
+    antigravityT3: path.join(
+      directory,
+      "home/.t3/userdata/providers/antigravity/instance/antigravity-acp",
+    ),
     claude: path.join(directory, "claude-home", "projects"),
     codex: path.join(directory, "codex-home", "sessions"),
     grok: path.join(directory, "grok-home", "sessions"),
@@ -422,6 +417,7 @@ function harnessStores(directory: string): HarnessStores {
       CLAUDE_CONFIG_DIR: path.join(directory, "claude-home"),
       CODEX_HOME: path.join(directory, "codex-home"),
       GROK_HOME: path.join(directory, "grok-home"),
+      HOME: path.join(directory, "home"),
     },
   };
 }
@@ -457,7 +453,26 @@ function writeGrokSession(stores: HarnessStores, id: string, cwd: string): strin
   return path.join(session, "chat_history.jsonl");
 }
 
+function writeAntigravitySession(store: string, id: string, cwd: string): void {
+  mkdirSync(path.join(store, "conversations"), { recursive: true });
+  writeFileSync(path.join(store, "conversations", `${id}.db`), "SECRET MESSAGE");
+  const db = new Database(path.join(store, "conversation_summaries.db"));
+  // Antigravity uses WAL, which SQLite cannot open read-only after a clean close.
+  db.run("PRAGMA journal_mode = WAL");
+  db.run(
+    "CREATE TABLE IF NOT EXISTS conversation_summaries (conversation_id text, preview text, workspace_uris text, last_modified_time datetime)",
+  );
+  db.run("INSERT INTO conversation_summaries VALUES (?, ?, ?, ?)", [
+    id,
+    "SECRET MESSAGE",
+    JSON.stringify([`file://${encodeURI(cwd)}`]),
+    "0001-01-01 00:00:00+00:00",
+  ]);
+  db.close();
+}
+
 interface AuditFixture {
+  antigravityTree: string;
   bin: string;
   codexTree: string;
   grokTree: string;
@@ -476,6 +491,7 @@ function prepareAudit(directory: string): AuditFixture {
   const repository = path.join(directory, "repository");
   const codexTree = path.join(directory, "codex-tree");
   const grokTree = path.join(directory, "grok-tree");
+  const antigravityTree = path.join(directory, "antigravity-tree");
   const idleTree = path.join(directory, "idle-tree");
   const bin = path.join(directory, "bin");
   mkdirSync(bin);
@@ -498,7 +514,7 @@ function prepareAudit(directory: string): AuditFixture {
   );
   runGit("-C", repository, "update-ref", "refs/remotes/origin/main", "HEAD");
 
-  for (const tree of [codexTree, grokTree, idleTree]) {
+  for (const tree of [codexTree, grokTree, antigravityTree, idleTree]) {
     runGit("-C", repository, "worktree", "add", "--detach", tree);
   }
 
@@ -507,8 +523,9 @@ function prepareAudit(directory: string): AuditFixture {
   utimesSync(codexFile, old, old);
   writeClaudeSession(stores, "claude-new", codexTree);
   writeGrokSession(stores, "grok-only", grokTree);
+  writeAntigravitySession(stores.antigravityT3, "antigravity-only", antigravityTree);
 
-  return { bin, codexTree, grokTree, idleTree, repository, stores };
+  return { antigravityTree, bin, codexTree, grokTree, idleTree, repository, stores };
 }
 
 function runAudit(script: string, fixture: AuditFixture, cwd?: string) {
@@ -527,6 +544,9 @@ function expectAuditSessions(
   const today = spawnSync("date", ["+%Y-%m-%d"], { encoding: "utf8" }).stdout.trim();
   expect(result.stdout).toContain(`\t${today}/claude\tverify-recent-chat\t${fixture.codexTree}`);
   expect(result.stdout).toContain(`\t${today}/grok\tverify-recent-chat\t${fixture.grokTree}`);
+  expect(result.stdout).toContain(
+    `\t${today}/antigravity\tverify-recent-chat\t${fixture.antigravityTree}`,
+  );
   expect(result.stdout).toContain(`\tunknown\treview-merged\t${fixture.idleTree}`);
   expect(result.stderr).not.toContain("No such file");
   expect(result.stderr).not.toContain("Session history is unknown");
@@ -541,7 +561,7 @@ function indexSessions(stores: HarnessStores, workspaces: Array<string>) {
   });
 }
 
-test("the session indexer reads Codex, Claude Code, and Grok Build stores for exact workspaces", () => {
+test("the session indexer reads every harness store for exact workspaces", () => {
   const directory = realpathSync(mkdtempSync(path.join(tmpdir(), "p3stack-sessions-")));
 
   try {
@@ -555,6 +575,9 @@ test("the session indexer reads Codex, Claude Code, and Grok Build stores for ex
     writeClaudeSession(stores, "claude-neighbor", neighbor);
     writeGrokSession(stores, "grok-nested", nested);
     writeGrokSession(stores, "grok-neighbor", neighbor);
+    writeAntigravitySession(stores.antigravity, "antigravity-cli", path.join(workspace, "a b"));
+    writeAntigravitySession(stores.antigravityT3, "antigravity-t3", nested);
+    writeAntigravitySession(stores.antigravityT3, "antigravity-neighbor", neighbor);
 
     const result = indexSessions(stores, [workspace, nested]);
     expect(result.status, result.stderr).toBe(0);
@@ -570,6 +593,8 @@ test("the session indexer reads Codex, Claude Code, and Grok Build stores for ex
     );
 
     expect(found).toEqual({
+      "antigravity-cli": ["antigravity", workspace],
+      "antigravity-t3": ["antigravity", nested],
       "claude-subdir": ["claude", workspace],
       "codex-root": ["codex", workspace],
       "grok-nested": ["grok", nested],
@@ -582,6 +607,18 @@ test("the session indexer reads Codex, Claude Code, and Grok Build stores for ex
       { harness: "grok", root: stores.grok },
     ]);
     expect(missing.stderr).toContain("grok sessions are unavailable");
+
+    const healthyStore = path.join(directory, "home", ".gemini", "antigravity");
+    writeAntigravitySession(healthyStore, "antigravity-healthy", workspace);
+    writeFileSync(path.join(stores.antigravity, "conversation_summaries.db"), "not a database");
+    const unreadable = indexSessions(stores, [workspace]);
+    expect(unreadable.status, unreadable.stderr).toBe(0);
+    const partial = JSON.parse(unreadable.stdout);
+    expect(partial.unavailable).toContainEqual({
+      harness: "antigravity",
+      root: stores.antigravity,
+    });
+    expect(partial.sessions.map((s: { id: string }) => s.id)).toContain("antigravity-healthy");
   } finally {
     rmSync(directory, { force: true, recursive: true });
   }

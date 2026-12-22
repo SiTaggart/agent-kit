@@ -10,7 +10,7 @@ Read [PStack runtime guidance](../../RUNTIME.md) before this workflow. It define
 
 A guided flow for turning the user's working conventions into a skill agents will follow. The output is one `-mode` skill tailored to them (e.g. `jay-mode`, `priya-mode`).
 
-This skill orchestrates three others: an inline mining pass (see step 1), the selected adapter’s skill-authoring workflow, and the **unslop** skill (prose discipline). It sequences them. It doesn't replace them.
+This skill orchestrates three others: an inline mining pass (see step 1), the "Skill authoring" section of RUNTIME.md, and the **unslop** skill (prose discipline). It sequences them. It doesn't replace them.
 
 ## Flow
 
@@ -66,13 +66,13 @@ The **poteto-mode** skill shows the shape. Read it for granularity. Don't copy i
 
 ### 4. Draft the skill
 
-Follow the selected adapter’s skill-authoring workflow. Placement:
+Follow "Skill authoring" in RUNTIME.md. Placement:
 
 - Path: preserve an existing mode skill's category. For a new mode, use `<project-skills>/<handle>/<handle>-mode/SKILL.md` when the repo has an established personal category for that handle. Otherwise default to `<project-skills>/<handle>-mode/SKILL.md` in the project (or `<personal-skills>/<handle>-mode/` if the user prefers a personal skill).
 - Handle: the user's first name or chosen identifier.
 - Frontmatter `description`: trigger on their name + `/<handle>-mode` + "work in their style", not on generic keywords like "write code" or "review PR".
 - Frontmatter formatting: follow `skill-creator`'s YAML rules. Keep `description` as one YAML scalar. Quote it or use `description: >-` with indented continuation lines when punctuation or wrapping requires it.
-- Use the selected adapter’s explicit-invocation policy by default. Change it only when the user explicitly requests automatic activation.
+- Use the explicit-invocation policy in RUNTIME.md by default. Change it only when the user explicitly requests automatic activation.
 
 ### 5. Iterate on prose
 

@@ -65,7 +65,7 @@ Review the changed code for local taste: `code-taste` for TypeScript/React,
 `spade-python-taste` for Spade Python services, both only when the change
 crosses those surfaces. No dead code, duplicate branches, or speculative
 abstractions; behavior still lives at the owner boundary accepted by `ce-work`;
-comments explain why, not what. Fix relevant violations or report a necessary
+comments state only what the code cannot show, such as a limit we cannot change. Fix relevant violations or report a necessary
 exception with the accepted-contract reason — do not turn the gate into the
 main architecture phase.
 

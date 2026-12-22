@@ -10,7 +10,7 @@
         "source": "local",
         "path": "./plugins/engineering"
       },
-      "version": "0.2.18",
+      "version": "0.2.19",
       "policy": {
         "installation": "AVAILABLE",
         "authentication": "ON_INSTALL"
@@ -23,7 +23,7 @@
         "source": "local",
         "path": "./plugins/git"
       },
-      "version": "0.2.3",
+      "version": "0.2.4",
       "policy": {
         "installation": "AVAILABLE",
         "authentication": "ON_INSTALL"
@@ -62,7 +62,7 @@
         "source": "local",
         "path": "./plugins/p3stack"
       },
-      "version": "0.15.51-5",
+      "version": "0.15.51-6",
       "policy": {
         "installation": "AVAILABLE",
         "authentication": "ON_INSTALL"

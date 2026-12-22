@@ -10,13 +10,13 @@
     {
       "name": "engineering",
       "source": "./plugins/engineering",
-      "version": "0.2.18",
+      "version": "0.2.19",
       "description": "Project control, planning, implementation, code review, debugging, and code taste."
     },
     {
       "name": "git",
       "source": "./plugins/git",
-      "version": "0.2.3",
+      "version": "0.2.4",
       "description": "Commits, pull requests, worktrees, Git history, and review feedback."
     },
     {
@@ -34,7 +34,7 @@
     {
       "name": "p3stack",
       "source": "./plugins/p3stack",
-      "version": "0.15.51-5",
+      "version": "0.15.51-6",
       "description": "PStack workflows with cross-provider model panels for T3 Code."
     },
     {

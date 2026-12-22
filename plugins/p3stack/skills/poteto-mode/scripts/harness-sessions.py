@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""List local Codex, Claude Code, and Grok Build sessions for exact workspaces.
+"""List local Codex, Claude Code, Antigravity, and Grok Build sessions for exact workspaces.
 
 T3 Code runs every coordinator and delegate inside one of these harnesses, so a
 worktree can hold a session from any of them. This reads only the metadata that
@@ -9,9 +9,12 @@ import argparse
 import json
 import os
 import re
+import sqlite3
 import sys
+from contextlib import closing
+from datetime import datetime
 from pathlib import Path
-from urllib.parse import unquote
+from urllib.parse import quote, unquote, urlparse
 
 # Claude Code writes the working directory on each record, after a few header records.
 CLAUDE_HEADER_LINES = 50
@@ -78,11 +81,66 @@ def grok_sessions(root, workspaces):
             yield session.name, cwd, session, mtime
 
 
-HARNESSES = {
-    'codex': (codex_sessions, lambda: Path(os.environ.get('CODEX_HOME', Path.home() / '.codex')) / 'sessions'),
-    'claude': (claude_sessions, lambda: Path(os.environ.get('CLAUDE_CONFIG_DIR', Path.home() / '.claude')) / 'projects'),
-    'grok': (grok_sessions, lambda: Path(os.environ.get('GROK_HOME', Path.home() / '.grok')) / 'sessions'),
-}
+def antigravity_rows(index):
+    query = 'SELECT conversation_id, workspace_uris, last_modified_time FROM conversation_summaries'
+    uri = f'file:{quote(str(index))}?mode=ro'
+    try:
+        with closing(sqlite3.connect(uri, uri=True)) as db:
+            return db.execute(query).fetchall()
+    except sqlite3.OperationalError:
+        # SQLite cannot open an idle WAL database read-only unless it is marked immutable.
+        with closing(sqlite3.connect(f'{uri}&immutable=1', uri=True)) as db:
+            return db.execute(query).fetchall()
+
+
+def antigravity_mtime(conversation, last_modified):
+    times = []
+    for path in (conversation, conversation.with_name(conversation.name + '-wal')):
+        try:
+            stat = path.stat()
+        except OSError:
+            continue
+        # Opening a conversation touches an empty WAL, so only a WAL with data shows activity.
+        if stat.st_size:
+            times.append(stat.st_mtime)
+    if times:
+        return max(times)
+    try:
+        recorded = datetime.fromisoformat(last_modified)
+    except (TypeError, ValueError):
+        return None
+    # Antigravity writes year 1 when it has no time.
+    return recorded.timestamp() if recorded.year > 1 else None
+
+
+def antigravity_stores(parent):
+    if not parent.is_dir():
+        return [parent]
+    # T3 nests each provider's store one folder deeper than Antigravity does.
+    patterns = ('*/conversation_summaries.db', '*/*/conversation_summaries.db')
+    return [index.parent for pattern in patterns for index in parent.glob(pattern)]
+
+
+def antigravity_sessions(root, workspaces):
+    index = root / 'conversation_summaries.db'
+    for session_id, uris, last_modified in antigravity_rows(index):
+        conversation = root / 'conversations' / f'{session_id}.db'
+        mtime = antigravity_mtime(conversation, last_modified)
+        if mtime is None:
+            continue
+        path = conversation if conversation.exists() else index
+        for cwd in {resolved(unquote(urlparse(uri).path)) for uri in json.loads(uris or '[]')}:
+            yield session_id, cwd, path, mtime
+
+
+# Each root is read on its own, so one damaged store cannot hide sessions in another.
+STORES = [
+    ('codex', codex_sessions, lambda: [Path(os.environ.get('CODEX_HOME', Path.home() / '.codex')) / 'sessions']),
+    ('claude', claude_sessions, lambda: [Path(os.environ.get('CLAUDE_CONFIG_DIR', Path.home() / '.claude')) / 'projects']),
+    ('antigravity', antigravity_sessions, lambda: antigravity_stores(Path.home() / '.gemini')),
+    ('antigravity', antigravity_sessions, lambda: antigravity_stores(Path.home() / '.t3/userdata/providers/antigravity')),
+    ('grok', grok_sessions, lambda: [Path(os.environ.get('GROK_HOME', Path.home() / '.grok')) / 'sessions']),
+]
 
 
 def find_sessions(workspaces):
@@ -90,12 +148,17 @@ def find_sessions(workspaces):
     # Harnesses can record the unresolved path, such as /var instead of /private/var.
     spellings = sorted(set(allowed) | {os.path.abspath(ws) for ws in workspaces})
     sessions, unavailable = [], []
-    for harness, (scan, default_root) in HARNESSES.items():
-        root = default_root()
+    roots = [(harness, scan, root) for harness, scan, find_roots in STORES for root in find_roots()]
+    for harness, scan, root in roots:
         if not root.is_dir():
             unavailable.append({'harness': harness, 'root': str(root)})
             continue
-        for session_id, cwd, path, mtime in scan(root, spellings):
+        try:
+            found = list(scan(root, spellings))
+        except (sqlite3.Error, ValueError):
+            unavailable.append({'harness': harness, 'root': str(root)})
+            continue
+        for session_id, cwd, path, mtime in found:
             workspace = owning_workspace(cwd, allowed)
             if workspace is not None:
                 sessions.append({'harness': harness, 'id': session_id, 'workspace': workspace, 'cwd': cwd,

@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "git",
   "displayName": "Git",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "Commits, pull requests, worktrees, Git history, and review feedback.",
   "author": {
     "name": "Simon Taggart",

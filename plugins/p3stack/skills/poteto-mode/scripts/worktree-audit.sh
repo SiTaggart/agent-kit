@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Read-only worktree prune audit. Classifies every git worktree by size, merge
 # state, uncommitted work, remote/PR state, and the most recent Codex, Claude
-# Code, or Grok Build session that operated in it. T3 Code runs every thread in
-# one of those harnesses, so all three are read whichever one is coordinating. Emits a table sorted by size with a suggested bucket. Never
-# deletes anything; buckets are evidence, never deletion authorization.
+# Code, Antigravity, or Grok Build session that operated in it. Every store is
+# read whichever harness is coordinating. Emits a table sorted by size with a
+# suggested bucket. Never deletes anything; buckets are evidence, never deletion
+# authorization.
 #
 # Usage: worktree-audit.sh [-b|--base <ref>] [repo-path]
 #   repo-path defaults to the current repo.

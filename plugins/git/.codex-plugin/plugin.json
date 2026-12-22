@@ -1,6 +1,6 @@
 {
   "name": "git",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "Commits, pull requests, worktrees, Git history, and review feedback.",
   "author": {
     "name": "Simon Taggart",
