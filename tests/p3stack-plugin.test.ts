@@ -608,13 +608,17 @@ test("the session indexer reads every harness store for exact workspaces", () =>
     ]);
     expect(missing.stderr).toContain("grok sessions are unavailable");
 
+    const healthyStore = path.join(directory, "home", ".gemini", "antigravity");
+    writeAntigravitySession(healthyStore, "antigravity-healthy", workspace);
     writeFileSync(path.join(stores.antigravity, "conversation_summaries.db"), "not a database");
     const unreadable = indexSessions(stores, [workspace]);
     expect(unreadable.status, unreadable.stderr).toBe(0);
-    expect(JSON.parse(unreadable.stdout).unavailable).toContainEqual({
+    const partial = JSON.parse(unreadable.stdout);
+    expect(partial.unavailable).toContainEqual({
       harness: "antigravity",
-      root: path.join(directory, "home", ".gemini"),
+      root: stores.antigravity,
     });
+    expect(partial.sessions.map((s: { id: string }) => s.id)).toContain("antigravity-healthy");
   } finally {
     rmSync(directory, { force: true, recursive: true });
   }

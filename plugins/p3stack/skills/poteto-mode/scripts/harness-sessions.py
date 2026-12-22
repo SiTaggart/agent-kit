@@ -113,26 +113,33 @@ def antigravity_mtime(conversation, last_modified):
     return recorded.timestamp() if recorded.year > 1 else None
 
 
-def antigravity_sessions(root, workspaces):
+def antigravity_stores(parent):
+    if not parent.is_dir():
+        return [parent]
     # T3 nests each provider's store one folder deeper than Antigravity does.
-    for pattern in ('*/conversation_summaries.db', '*/*/conversation_summaries.db'):
-        for index in root.glob(pattern):
-            for session_id, uris, last_modified in antigravity_rows(index):
-                conversation = index.parent / 'conversations' / f'{session_id}.db'
-                mtime = antigravity_mtime(conversation, last_modified)
-                if mtime is None:
-                    continue
-                path = conversation if conversation.exists() else index
-                for cwd in {resolved(unquote(urlparse(uri).path)) for uri in json.loads(uris or '[]')}:
-                    yield session_id, cwd, path, mtime
+    patterns = ('*/conversation_summaries.db', '*/*/conversation_summaries.db')
+    return [index.parent for pattern in patterns for index in parent.glob(pattern)]
 
 
+def antigravity_sessions(root, workspaces):
+    index = root / 'conversation_summaries.db'
+    for session_id, uris, last_modified in antigravity_rows(index):
+        conversation = root / 'conversations' / f'{session_id}.db'
+        mtime = antigravity_mtime(conversation, last_modified)
+        if mtime is None:
+            continue
+        path = conversation if conversation.exists() else index
+        for cwd in {resolved(unquote(urlparse(uri).path)) for uri in json.loads(uris or '[]')}:
+            yield session_id, cwd, path, mtime
+
+
+# Each root is read on its own, so one damaged store cannot hide sessions in another.
 STORES = [
-    ('codex', codex_sessions, lambda: Path(os.environ.get('CODEX_HOME', Path.home() / '.codex')) / 'sessions'),
-    ('claude', claude_sessions, lambda: Path(os.environ.get('CLAUDE_CONFIG_DIR', Path.home() / '.claude')) / 'projects'),
-    ('antigravity', antigravity_sessions, lambda: Path.home() / '.gemini'),
-    ('antigravity', antigravity_sessions, lambda: Path.home() / '.t3/userdata/providers/antigravity'),
-    ('grok', grok_sessions, lambda: Path(os.environ.get('GROK_HOME', Path.home() / '.grok')) / 'sessions'),
+    ('codex', codex_sessions, lambda: [Path(os.environ.get('CODEX_HOME', Path.home() / '.codex')) / 'sessions']),
+    ('claude', claude_sessions, lambda: [Path(os.environ.get('CLAUDE_CONFIG_DIR', Path.home() / '.claude')) / 'projects']),
+    ('antigravity', antigravity_sessions, lambda: antigravity_stores(Path.home() / '.gemini')),
+    ('antigravity', antigravity_sessions, lambda: antigravity_stores(Path.home() / '.t3/userdata/providers/antigravity')),
+    ('grok', grok_sessions, lambda: [Path(os.environ.get('GROK_HOME', Path.home() / '.grok')) / 'sessions']),
 ]
 
 
@@ -141,8 +148,8 @@ def find_sessions(workspaces):
     # Harnesses can record the unresolved path, such as /var instead of /private/var.
     spellings = sorted(set(allowed) | {os.path.abspath(ws) for ws in workspaces})
     sessions, unavailable = [], []
-    for harness, scan, default_root in STORES:
-        root = default_root()
+    roots = [(harness, scan, root) for harness, scan, find_roots in STORES for root in find_roots()]
+    for harness, scan, root in roots:
         if not root.is_dir():
             unavailable.append({'harness': harness, 'root': str(root)})
             continue
