@@ -6,3 +6,4 @@ node_modules/
 .cass/
 ai-refresh-setup.md
 .worktrees
+/.ai/reply-evals/
