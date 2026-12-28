@@ -1,0 +1,27 @@
+{
+  "cli_version": "0.8.42",
+  "checkpoint_id": "bdae3aa84405",
+  "strategy": "manual-commit",
+  "branch": "t3/plain-language-response-skill",
+  "checkpoints_count": 12,
+  "files_touched": [
+    ".gitignore",
+    "personal/AGENTS.md"
+  ],
+  "sessions": [
+    {
+      "metadata": "/bd/ae3aa84405/0/metadata.json",
+      "transcript": "/bd/ae3aa84405/0/full.jsonl",
+      "compact_transcript": "/bd/ae3aa84405/0/transcript.jsonl",
+      "content_hash": "/bd/ae3aa84405/0/content_hash.txt",
+      "prompt": "/bd/ae3aa84405/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 124303,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 7782789,
+    "output_tokens": 27737,
+    "api_call_count": 109
+  }
+}

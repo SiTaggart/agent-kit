@@ -1,0 +1,139 @@
+I need a new "communicate with Simon skill" or updated agents.md guidance with the current technical language and dyslexia accommodations.
+
+I keep just getting walls of text as responses and I just can't read or comprehend that amount of words. it takes too long for me to read, it slows me down, I lose context and miss things and cause my sessions to be less than perfect as I can't correct or steer as I'm skimming the text. 
+
+I'm interested in switching to explicitly using ISO 24495-1:2023
+Plain language as the standard response framework, with diagrams, videos, interactive artifacts or prototypes that I can use instead. Coupled with somekind of eval that I can use to fine tune the instructions and skill to get the perfect response from an agent
+
+---
+
+I was thinking more of an automated eval that runs against my previous sessions. Somehing I can run multiple times and blind grade the outcome across different models too. Maybe even get different models to grade the response too with me being the final judge
+
+---
+
+I wonder if we can come up with some example prompts that illicit responses from agents, that we can use as the baseline that we always test too. things we know spits out large walls of text after a response. That way we get a control to the eval each time
+
+---
+
+so what do I read from the results? I got:
+
+Your picks
+Fixed prompts
+0 × claude · AGENTS.md
+
+0 × Control v1
+
+3 × codex · AGENTS.md
+
+Past sessions
+0 × codex · AGENTS.md
+
+1 × claude · AGENTS.md
+
+0 × Original
+
+---
+
+yeah let's run that experiment
+
+---
+
+something about the latest blind review keeps resetting after maybe 10 questions which is quite friustrating if there are 46 in total
+
+---
+
+I think this means the update is working for me Review individual votes
+1 · codex · With guidance · there was a new version of pstack released today. we sh
+2 · claude · With guidance · new day, new models to replace in you routing for pstac
+3 · claude · Without guidance · Can you update then version of gtp astra to the newest
+4 · claude · With guidance · new models means new updates to how we assign models an
+5 · codex · tie · I thought the patch was to update the Termpower front-e
+6 · claude · With guidance · Can you check these additions against the code-taste sk
+7 · codex · Without guidance · ?there's quite a lot in the evals, what am I getting fr
+8 · claude · With guidance · is there anything in the project control skill that spe
+9 · codex · tie · Is it worth keeping the eval stuff in the repository? W
+10 · codex · Without guidance · did we bump the marketplace version so it reloads when
+11 · codex · tie · can you re apply those changes if needed, as we were no
+12 · claude · With guidance · can we commit these changes to the plugin, and version
+13 · claude · With guidance · I need to update my project control skill and suite of.
+14 · codex · Without guidance · I have noticed each one of the sub that gets spawned fr
+15 · codex · With guidance · and don't forget to version the plugin
+16 · codex · With guidance · can we globally update the gh cli tool then pls? then v
+17 · codex · Without guidance · I staged the removals and ran gen:counts
+18 · claude · With guidance · I have a skill in agent kit that is essentially a copy
+19 · claude · With guidance · Can you walk me through everything that changed, what y
+20 · claude · With guidance · Can you compare all the options, explain the pros and c
+21 · claude · With guidance · can you also install the plugin into Claude code and Op
+22 · claude · With guidance · if installed, when following the original, is there any
+23 · codex · With guidance · What’s going on here? Talk me through the evidence, pos
+24 · claude · With guidance · there was a new version of pstack released today. we sh
+25 · codex · With guidance · new day, new models to replace in you routing for pstac
+26 · codex · With guidance · Can you update then version of gtp astra to the newest
+27 · codex · tie · new models means new updates to how we assign models an
+28 · claude · Without guidance · I thought the patch was to update the Termpower front-e
+29 · codex · Without guidance · Can you check these additions against the code-taste sk
+30 · claude · Without guidance · ?there's quite a lot in the evals, what am I getting fr
+31 · codex · Without guidance · is there anything in the project control skill that spe
+32 · claude · With guidance · Is it worth keeping the eval stuff in the repository? W
+33 · claude · With guidance · did we bump the marketplace version so it reloads when
+34 · claude · Without guidance · can you re apply those changes if needed, as we were no
+35 · codex · Without guidance · can we commit these changes to the plugin, and version
+36 · codex · With guidance · I need to update my project control skill and suite of.
+37 · claude · With guidance · I have noticed each one of the sub that gets spawned fr
+38 · claude · none · and don't forget to version the plugin
+39 · claude · With guidance · can we globally update the gh cli tool then pls? then v
+40 · claude · Without guidance · I staged the removals and ran gen:counts
+41 · codex · With guidance · I have a skill in agent kit that is essentially a copy
+42 · codex · With guidance · Can you walk me through everything that changed, what y
+43 · codex · With guidance · Can you compare all the options, explain the pros and c
+44 · codex · With guidance · can you also install the plugin into Claude code and Op
+45 · codex · With guidance · if installed, when following the original, is there any
+46 · claude · With guidance · What’s going on here? Talk me through the evidence, pos
+
+---
+
+pretty good stats, do I prefer claude over codex or anything like that?
+
+---
+
+can we also throw gemini neon into the mix
+
+---
+
+Delegated task finished. Read the result with task_status {"taskId":"node:delegated-task:command%3Amcp%3A470daafe-4af2-4b66-8ec6-acdb1f195034%3Adelegate-task%3Aae9b6285-6d2c-4539-a0d9-9e06612ef3f2"}
+
+---
+
+All three used the same guidance. Gemini wrote its replies in a batch. Codex and Claude wrote theirs individually.
+
+1 · Codex · can you also install the plugin into Claude code and Op
+2 · Gemini 4 Neon · new models means new updates to how we assign models an
+3 · Gemini 4 Neon · Can you update then version of gtp astra to the newest
+4 · Codex · I need to update my project control skill and suite of.
+5 · Codex · ?there's quite a lot in the evals, what am I getting fr
+6 · Gemini 4 Neon · I have a skill in agent kit that is essentially a copy
+7 · Codex · I staged the removals and ran gen:counts
+8 · Codex · I have noticed each one of the sub that gets spawned fr
+9 · Gemini 4 Neon · can we commit these changes to the plugin, and version
+10 · Codex · Can you compare all the options, explain the pros and c
+11 · Codex · if installed, when following the original, is there any
+12 · Gemini 4 Neon · Can you walk me through everything that changed, what y
+13 · Codex · Is it worth keeping the eval stuff in the repository? W
+14 · Gemini 4 Neon · What’s going on here? Talk me through the evidence, pos
+15 · Codex · can you re apply those changes if needed, as we were no
+16 · Codex · there was a new version of pstack released today. we sh
+17 · Gemini 4 Neon · can we globally update the gh cli tool then pls? then v
+18 · Codex · did we bump the marketplace version so it reloads when
+19 · Codex · I thought the patch was to update the Termpower front-e
+20 · Gemini 4 Neon · Can you check these additions against the code-taste sk
+21 · Claude · new day, new models to replace in you routing for pstac
+22 · Gemini 4 Neon · and don't forget to version the plugin
+23 · Gemini 4 Neon · is there anything in the project control skill that spe
+
+---
+
+what was it about the responses I preferred? Can we use that to fine tune the guidance further?
+
+---
+
+what do we actually commit to the pr?

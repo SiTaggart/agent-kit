@@ -1,0 +1,191 @@
+{
+  "cli_version": "0.8.42",
+  "checkpoint_id": "bdae3aa84405",
+  "session_id": "01a2ba8b-a34c-7c22-ac76-e0b050067d74",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-28T08:50:10.741122Z",
+  "branch": "t3/plain-language-response-skill",
+  "checkpoints_count": 12,
+  "save_step_count": 12,
+  "files_touched": [
+    ".gitignore",
+    "personal/AGENTS.md"
+  ],
+  "agent": "Codex",
+  "model": "gpt-6.3-astra",
+  "turn_id": "73dfbc48bf17",
+  "compact_transcript_start": 0,
+  "token_usage": {
+    "input_tokens": 124303,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 7782789,
+    "output_tokens": 27737,
+    "api_call_count": 109
+  },
+  "session_metrics": {
+    "turn_count": 12
+  },
+  "initial_attribution": {
+    "calculated_at": "2026-12-28T08:50:10.687864Z",
+    "agent_lines": 14,
+    "agent_removed": 1,
+    "human_added": 1,
+    "human_modified": 0,
+    "human_removed": 0,
+    "total_committed": 15,
+    "total_lines_changed": 16,
+    "agent_percentage": 93.75,
+    "metric_version": 2
+  },
+  "prompt_attributions": [
+    {
+      "checkpoint_number": 1,
+      "user_lines_added": 0,
+      "user_lines_removed": 0,
+      "agent_lines_added": 0,
+      "agent_lines_removed": 0
+    },
+    {
+      "checkpoint_number": 2,
+      "user_lines_added": 327,
+      "user_lines_removed": 0,
+      "agent_lines_added": 156,
+      "agent_lines_removed": 1,
+      "user_added_per_file": {
+        ".gitignore": 1,
+        "personal/replies.py": 178,
+        "personal/review.html": 148
+      }
+    },
+    {
+      "checkpoint_number": 3,
+      "user_lines_added": 460,
+      "user_lines_removed": 0,
+      "agent_lines_added": 305,
+      "agent_lines_removed": 1,
+      "user_added_per_file": {
+        "personal/replies.py": 300,
+        "personal/review.html": 160
+      }
+    },
+    {
+      "checkpoint_number": 4,
+      "user_lines_added": 460,
+      "user_lines_removed": 0,
+      "agent_lines_added": 305,
+      "agent_lines_removed": 1,
+      "user_added_per_file": {
+        "personal/replies.py": 300,
+        "personal/review.html": 160
+      }
+    },
+    {
+      "checkpoint_number": 5,
+      "user_lines_added": 489,
+      "user_lines_removed": 0,
+      "agent_lines_added": 305,
+      "agent_lines_removed": 1,
+      "user_added_per_file": {
+        "personal/replies.py": 310,
+        "personal/review.html": 160,
+        "personal/test_replies.py": 19
+      }
+    },
+    {
+      "checkpoint_number": 6,
+      "user_lines_added": 489,
+      "user_lines_removed": 0,
+      "agent_lines_added": 305,
+      "agent_lines_removed": 1,
+      "user_added_per_file": {
+        "personal/replies.py": 310,
+        "personal/review.html": 160,
+        "personal/test_replies.py": 19
+      }
+    },
+    {
+      "checkpoint_number": 7,
+      "user_lines_added": 489,
+      "user_lines_removed": 0,
+      "agent_lines_added": 305,
+      "agent_lines_removed": 1,
+      "user_added_per_file": {
+        "personal/replies.py": 310,
+        "personal/review.html": 160,
+        "personal/test_replies.py": 19
+      }
+    },
+    {
+      "checkpoint_number": 8,
+      "user_lines_added": 489,
+      "user_lines_removed": 0,
+      "agent_lines_added": 305,
+      "agent_lines_removed": 1,
+      "user_added_per_file": {
+        "personal/replies.py": 310,
+        "personal/review.html": 160,
+        "personal/test_replies.py": 19
+      }
+    },
+    {
+      "checkpoint_number": 9,
+      "user_lines_added": 489,
+      "user_lines_removed": 0,
+      "agent_lines_added": 305,
+      "agent_lines_removed": 1,
+      "user_added_per_file": {
+        "personal/replies.py": 310,
+        "personal/review.html": 160,
+        "personal/test_replies.py": 19
+      }
+    },
+    {
+      "checkpoint_number": 10,
+      "user_lines_added": 489,
+      "user_lines_removed": 0,
+      "agent_lines_added": 305,
+      "agent_lines_removed": 1,
+      "user_added_per_file": {
+        "personal/replies.py": 310,
+        "personal/review.html": 160,
+        "personal/test_replies.py": 19
+      }
+    },
+    {
+      "checkpoint_number": 11,
+      "user_lines_added": 489,
+      "user_lines_removed": 0,
+      "agent_lines_added": 305,
+      "agent_lines_removed": 1,
+      "user_added_per_file": {
+        "personal/replies.py": 310,
+        "personal/review.html": 160,
+        "personal/test_replies.py": 19
+      }
+    },
+    {
+      "checkpoint_number": 12,
+      "user_lines_added": 489,
+      "user_lines_removed": 0,
+      "agent_lines_added": 305,
+      "agent_lines_removed": 1,
+      "user_added_per_file": {
+        "personal/replies.py": 310,
+        "personal/review.html": 160,
+        "personal/test_replies.py": 19
+      }
+    },
+    {
+      "checkpoint_number": 13,
+      "user_lines_added": 489,
+      "user_lines_removed": 0,
+      "agent_lines_added": 305,
+      "agent_lines_removed": 1,
+      "user_added_per_file": {
+        "personal/replies.py": 310,
+        "personal/review.html": 160,
+        "personal/test_replies.py": 19
+      }
+    }
+  ]
+}
