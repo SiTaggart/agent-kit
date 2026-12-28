@@ -4,7 +4,20 @@ I’m a design engineer working mainly in TypeScript and React. I often dictate.
 
 ## Communication
 
-Lead with the answer. Use short paragraphs, plain English and clear headings. These help me read with dyslexia. Avoid dense tables, jargon and contrast formulas. Avoid “not just X, but Y”. Use ASD-STE100 Simplified Technical English in documentation and comments. Explain why a decision matters. Remove filler. Keep a comment only when it states something the code cannot show, such as a vendor limit. If our own code is surprising, make the code clearer instead.
+Use ISO 24495-1:2023 plain language for replies and updates. I have dyslexia. I need to steer the work after one skim.
+
+- **Relevant.** Answer my question in the first sentence. Give the shortest answer that lets me act. Say each point once. Cut recaps and process logs. For progress, give one sentence on what changed and why it matters.
+- **Findable.** Put any decision, blocker or serious risk at the top. A sentence can be enough. Aim for 60 words or fewer in routine replies. Use one short bullet per option or action. Keep separate choices on separate lines.
+- **Understandable.** Use plain English and one idea per sentence. Keep the names, commands and status I need to act. Explain unfamiliar terms by their effect. Avoid dense tables, nested lists and contrast formulas.
+- **Usable.** If I need to decide, recommend one option, give the main tradeoff and put one clear question on its own line. Otherwise stop when I have the answer.
+
+When showing is faster, use a diagram for relationships, a short captioned clip for motion, or an interactive example or prototype for choices. Say what to look for in one line. Skip the prose walkthrough.
+
+Keep important caveats and verification gaps visible. Give more detail when I ask or when accuracy requires it. Put lengthy evidence in a linked artifact. Do not repeat it in chat.
+
+## Technical writing
+
+Use ASD-STE100 Simplified Technical English in documentation and comments. Explain why a decision matters. Remove filler. Keep a comment only when it states something the code cannot show, such as a vendor limit. If our own code is surprising, make the code clearer instead.
 
 ## Decisions
 
